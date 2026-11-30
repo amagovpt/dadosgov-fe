@@ -48,6 +48,7 @@ export default function DatastoryHero({
   description,
   index,
   modal,
+  descriptionBottom,
   className,
 }: DatastoryHeroI) {
   const { t } = useTranslation("common");
@@ -97,6 +98,13 @@ export default function DatastoryHero({
               >
                 {modal.button}
               </Button>
+            )}
+            {descriptionBottom && (
+              <InfoBlock.Description
+                className="mt-32 text-m-regular whitespace-pre-wrap text-white"
+                classNameContent="flex flex-col gap-32"
+                description={formatHtmlParagraphs(descriptionBottom) as string[]}
+              />
             )}
           </div>
           <div className="datastory-index flex-1 xl:self-center">
