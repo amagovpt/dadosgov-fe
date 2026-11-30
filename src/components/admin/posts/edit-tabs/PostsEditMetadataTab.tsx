@@ -4,9 +4,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ama-pt/agora-design-system";
 import type { Post } from "@/service/types/posts";
-import PostsEditDangerZone from "@/components/admin/posts/edit-sections/PostsEditDangerZone";
 import PostMetadataSection from "@/components/admin/posts/form-sections/PostMetadataSection";
-import type { AdminCard } from "@/service/types/admin/common";
 
 interface PostsEditMetadataTabProps {
   post: Post;
@@ -21,9 +19,6 @@ interface PostsEditMetadataTabProps {
   hasTitleError?: boolean;
   hasHeaderError?: boolean;
   isSaving: boolean;
-  unpublishCard?: AdminCard;
-  republishCard?: AdminCard;
-  deleteCard?: AdminCard;
   onTitleChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onHeaderChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onArticleTypeChange: (value: string) => void;
@@ -34,9 +29,6 @@ interface PostsEditMetadataTabProps {
   onImageChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onImageSecurityError: () => void;
   onSaveMetadata: () => void;
-  onUnpublish: () => void;
-  onRepublish: () => void;
-  onOpenDeletePopup: () => void;
 }
 
 export default function PostsEditMetadataTab({
@@ -52,9 +44,6 @@ export default function PostsEditMetadataTab({
   hasTitleError = false,
   hasHeaderError = false,
   isSaving,
-  unpublishCard,
-  republishCard,
-  deleteCard,
   onTitleChange,
   onHeaderChange,
   onArticleTypeChange,
@@ -65,9 +54,6 @@ export default function PostsEditMetadataTab({
   onImageChange,
   onImageSecurityError,
   onSaveMetadata,
-  onUnpublish,
-  onRepublish,
-  onOpenDeletePopup,
 }: PostsEditMetadataTabProps) {
   const { t } = useTranslation(["admin-common", "admin-posts"]);
 
@@ -128,17 +114,6 @@ export default function PostsEditMetadataTab({
             </Button>
           </div>
         </form>
-
-        <PostsEditDangerZone
-          isPublished={!!post.published}
-          isSaving={isSaving}
-          unpublishCard={unpublishCard}
-          republishCard={republishCard}
-          deleteCard={deleteCard}
-          onUnpublish={onUnpublish}
-          onRepublish={onRepublish}
-          onOpenDeletePopup={onOpenDeletePopup}
-        />
       </div>
     </div>
   );
