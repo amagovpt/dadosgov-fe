@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { StatusCard } from "@ama-pt/agora-design-system";
+import { useAuth } from "@/context/AuthContext";
 import AdminAuxiliarySidebar from "@/components/admin/AdminAuxiliarySidebar";
 import AdminStepActions from "@/components/admin/forms/AdminStepActions";
 import { useFormErrors } from "@/hooks/forms/useFormErrors";
@@ -42,6 +43,7 @@ interface HarvestersNewClientProps {
 
 export default function HarvestersNewClient({ pageContent }: HarvestersNewClientProps) {
   const { t } = useTranslation(["admin-common", "admin-harvesters"]);
+  const { isAdmin } = useAuth();
   const producer = useHarvesterProducerOptions();
   const backendOptions = useHarvesterBackendOptions();
   const searchParams = useSearchParams();
@@ -81,15 +83,15 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
   // else. The edit screen derives it through the same selector.
   const activeBackendFilters = useMemo(
     () => selectBackendFilters(backendOptions.backends, selectedType),
-    [backendOptions.backends, selectedType],
+    [backendOptions.backends, selectedType]
   );
   const activeBackendFeatures = useMemo(
     () => selectBackendFeatures(backendOptions.backends, selectedType),
-    [backendOptions.backends, selectedType],
+    [backendOptions.backends, selectedType]
   );
   const activeBackendExtraConfigs = useMemo(
     () => selectBackendExtraConfigs(backendOptions.backends, selectedType),
-    [backendOptions.backends, selectedType],
+    [backendOptions.backends, selectedType]
   );
 
   function addFilter() {
@@ -106,8 +108,8 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
   function updateFilter(index: number, field: string, value: string) {
     setFilters((previousFilters) =>
       previousFilters.map((filter, itemIndex) =>
-        itemIndex === index ? { ...filter, [field]: value } : filter,
-      ),
+        itemIndex === index ? { ...filter, [field]: value } : filter
+      )
     );
   }
 
@@ -138,12 +140,32 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
     try {
       const created = await createHarvester(buildPayload());
       sessionStorage.setItem("createdHarvesterId", created.id);
-      router.push(`/admin/harvesters/new?step=3&id=${created.id}`);
+      const params = new URLSearchParams({
+        step: "3",
+        id: created.id,
+        organization: created.organization?.id || selectedProducerRef.current,
+      });
+      router.push(`/admin/harvesters/new?${params}`);
     } catch (error: unknown) {
       setCreateError(normalizeApiError(error, t("admin-harvesters:form.createError")).message);
     } finally {
       setIsCreating(false);
     }
+  }
+
+  function handleViewInAdmin() {
+    if (isAdmin) {
+      router.push(
+        createdHarvesterId ? `/admin/harvesters/${createdHarvesterId}` : "/admin/system/harvesters"
+      );
+      return;
+    }
+    const orgId = searchParams.get("organization") || selectedProducerRef.current;
+    router.push(
+      orgId && createdHarvesterId
+        ? `/admin/org/${encodeURIComponent(orgId)}/harvesters/${encodeURIComponent(createdHarvesterId)}`
+        : "/admin/org/harvesters"
+    );
   }
 
   async function handleStep1Next(event?: React.MouseEvent) {
@@ -297,7 +319,7 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
                     // extra config the previous type declared is not a key this
                     // one accepts, and `HarvestConfigField` would reject it.
                     setFeatureValues(
-                      seedFeatureValues(selectBackendFeatures(backendOptions.backends, value)),
+                      seedFeatureValues(selectBackendFeatures(backendOptions.backends, value))
                     );
                     setExtraConfigValues({});
                     setVisibleExtraConfigKeys([]);
@@ -307,18 +329,22 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
                   onRemoveFilter={removeFilter}
                   onUpdateFilter={updateFilter}
                   onToggleFeature={(key) =>
-                    setFeatureValues((previous) => toggleFeatureValue(previous, key, activeBackendFeatures))
+                    setFeatureValues((previous) =>
+                      toggleFeatureValue(previous, key, activeBackendFeatures)
+                    )
                   }
                   onShowExtraConfig={(key) =>
                     setVisibleExtraConfigKeys((previous) =>
-                      previous.includes(key) ? previous : [...previous, key],
+                      previous.includes(key) ? previous : [...previous, key]
                     )
                   }
                   onExtraConfigChange={(key, value) =>
                     setExtraConfigValues((previous) => ({ ...previous, [key]: value }))
                   }
                   onClearExtraConfig={(key) => {
-                    setVisibleExtraConfigKeys((previous) => previous.filter((item) => item !== key));
+                    setVisibleExtraConfigKeys((previous) =>
+                      previous.filter((item) => item !== key)
+                    );
                     setExtraConfigValues((previous) => {
                       const next = { ...previous };
                       delete next[key];
@@ -359,13 +385,7 @@ export default function HarvestersNewClient({ pageContent }: HarvestersNewClient
             <HarvesterPublishStep
               createError={createError}
               createdPendingCard={pageContent.createdPendingCard}
-              onViewInAdmin={() =>
-                router.push(
-                  createdHarvesterId
-                    ? `/admin/harvesters/${createdHarvesterId}`
-                    : "/admin/system/harvesters",
-                )
-              }
+              onViewInAdmin={handleViewInAdmin}
               onRequestValidation={() => router.push("/ajuda-e-contactos")}
             />
           )}
