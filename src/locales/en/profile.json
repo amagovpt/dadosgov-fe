@@ -6,7 +6,7 @@
   "status": "Status",
   "draft": "Draft",
   "public": "Public",
-  "subscriptions_one": "Subscription",
+  "subscriptions_one": "Favorite",
   "subscriptions_other": "Subscriptions",
   "favoritesCount_zero": "{{count}} Favorites",
   "favoritesCount_one": "{{count}} Favorite",
