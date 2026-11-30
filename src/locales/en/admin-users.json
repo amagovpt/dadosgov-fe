@@ -6,7 +6,7 @@
   "tabs": {
     "profile": "Profile",
     "activities": "Activities",
-    "subscriptions": "Subscriptions",
+    "subscriptions": "Favorites",
     "followings": "Followers"
   },
   "deletePopup": {
