@@ -4,7 +4,7 @@ import SiteMapTree from "@/components/Shared/SiteMap/SiteMapTree";
 import { getHeaderNavigation } from "@/service/commom/header";
 import { getFrontOfficeMetadata, getFrontOfficePage } from "@/service/queries/common";
 import { FrontOfficePage } from "@/service/types/shared/common";
-import { buildSitemap, type SitemapNode } from "@/utils/buildSitemap";
+import { buildSitemap, FOOTER_PAGE_PATHS, type SitemapNode } from "@/utils/buildSitemap";
 import { stripHtmlTags } from "@/utils/htmlToParagraphs";
 import dayjs from "dayjs";
 import { Metadata } from "next";
@@ -47,14 +47,11 @@ export default async function Sitemap({
         console.error("Error fetching datasets page content:", error);
     }
 
-    const footerPages: SitemapNode[] = [
-        { id: "footer-areas-tematicas", label: t("breadcrumbs.areas-tematicas"), href: "/areas-tematicas" },
-        { id: "footer-noticias", label: t("breadcrumbs.noticias"), href: "/noticias" },
-        { id: "footer-roadmap", label: t("breadcrumbs.roadmap"), href: "/roadmap" },
-        { id: "footer-ajuda-e-contactos", label: t("breadcrumbs.ajuda-e-contactos"), href: "/ajuda-e-contactos" },
-        { id: "footer-termos-de-utilizacao", label: t("breadcrumbs.termos-de-utilizacao"), href: "/termos-de-utilizacao" },
-        { id: "footer-sitemap", label: t("breadcrumbs.sitemap"), href: "/sitemap" },
-    ];
+    const footerPages: SitemapNode[] = FOOTER_PAGE_PATHS.map((href) => ({
+        id: `footer${href.replace("/", "-")}`,
+        label: t(`breadcrumbs.${href.slice(1)}`),
+        href,
+    }));
 
     const { dropdowns, topLevelLinks } = await getHeaderNavigation(locale);
 

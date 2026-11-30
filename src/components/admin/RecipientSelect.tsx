@@ -20,6 +20,7 @@ interface RecipientSelectProps {
   label?: string;
   required?: boolean;
   placeholder: string;
+  recipientClass?: TransferRecipientClass;
   value?: RecipientSelection | null;
   onChange: (selection: RecipientSelection | null) => void;
   hasError?: boolean;
@@ -36,6 +37,7 @@ export default function RecipientSelect({
   label,
   required,
   placeholder,
+  recipientClass,
   value,
   onChange,
   hasError,
@@ -72,8 +74,8 @@ export default function RecipientSelect({
     const timer = setTimeout(async () => {
       try {
         const [u, o] = await Promise.all([
-          suggestUsers(q, MAX_RESULTS),
-          suggestOrganizations(q, MAX_RESULTS),
+          recipientClass === "Organization" ? [] : suggestUsers(q, MAX_RESULTS),
+          recipientClass === "User" ? [] : suggestOrganizations(q, MAX_RESULTS),
         ]);
         if (!cancelled) {
           setUsers(u);
@@ -94,7 +96,7 @@ export default function RecipientSelect({
       if (frameId !== null) cancelAnimationFrame(frameId);
       clearTimeout(timer);
     };
-  }, [searchQuery]);
+  }, [searchQuery, recipientClass]);
 
   // Keep a controlled selection available when the search results change.
   const selectionIndex = useMemo(() => {
@@ -138,6 +140,7 @@ export default function RecipientSelect({
     <IsolatedSelect
       label={label || ""}
       hideLabel={!label}
+      hideSectionNames={Boolean(recipientClass)}
       required={required}
       placeholder={placeholder}
       id={id}
@@ -152,24 +155,22 @@ export default function RecipientSelect({
       onChangeCallback={handleChange}
       onSearchCallback={setSearchQuery}
     >
-      <DropdownSection name={t("recipient.usersSection")}>
-        {selections
-          .filter((selection) => selection.class === "User")
-          .map((selection) => (
-            <DropdownOption key={`user-${selection.id}`} value={`User:${selection.id}`}>
-              {selection.label}
-            </DropdownOption>
-          ))}
-      </DropdownSection>
-      <DropdownSection name={t("recipient.organizationsSection")}>
-        {selections
-          .filter((selection) => selection.class === "Organization")
-          .map((selection) => (
-            <DropdownOption key={`org-${selection.id}`} value={`Organization:${selection.id}`}>
-              {selection.label}
-            </DropdownOption>
-          ))}
-      </DropdownSection>
+      {(["User", "Organization"] as const)
+        .filter((type) => !recipientClass || type === recipientClass)
+        .map((type) => (
+          <DropdownSection
+            key={type}
+            name={t(type === "User" ? "recipient.usersSection" : "recipient.organizationsSection")}
+          >
+            {selections
+              .filter((selection) => selection.class === type)
+              .map((selection) => (
+                <DropdownOption key={`${type}:${selection.id}`} value={`${type}:${selection.id}`}>
+                  {selection.label}
+                </DropdownOption>
+              ))}
+          </DropdownSection>
+        ))}
     </IsolatedSelect>
   );
 }

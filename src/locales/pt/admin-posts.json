@@ -30,6 +30,8 @@
     "loading": "A carregar...",
     "notFound": "Artigo não encontrado.",
     "viewPage": "Veja a página do artigo",
+    "viewPublicPage": "Ver página pública",
+    "moveToDraft": "Mover para rascunho",
     "metadataTab": "Metadados",
     "contentTab": "Conteúdo",
     "metadataSaved": "Metadados guardados com sucesso.",
