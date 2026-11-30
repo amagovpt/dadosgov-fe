@@ -419,7 +419,9 @@
     "warningTitle": "This action is irreversible",
     "warningDescription": "Once the transfer is complete, you will no longer own this dataset.",
     "ownerTitle": "New owner",
-    "ownerDescription": "Select the organization or user who will become the owner.",
+    "ownerDescription": "Select an organization or a user to receive ownership of the dataset. You can only choose one of the options.",
+    "organization": "Organization",
+    "user": "User",
     "notes": "Notes",
     "action": "Transfer ownership"
   },
