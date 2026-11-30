@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminSideNavigation } from "@/components/admin/AdminSideNavigation";
@@ -10,6 +10,10 @@ import { PortalErrorFrame } from "@/components/Shared/PortalErrorFrame";
 import { useAuth } from "@/context/AuthContext";
 import type { AdminSideNavigationData } from "@/service/types/admin-side-navigation";
 import { stripLocale } from "@/utils/stripLocale";
+import { isPathRestricted } from "@/utils/matchRestrictedPath";
+
+// System listings link to detail pages outside /admin/system as well.
+const ADMIN_ONLY_PATHS = ["/admin/system", "/admin/harvesters", "/admin/users", "/admin/posts"];
 
 /** The refusal a route answers with, or `null` when it may be entered. */
 type Refusal = 401 | 403 | null;
@@ -63,6 +67,7 @@ export function AdminRouteGuard({
   const { t } = useTranslation("admin-common");
   const { user, isLoading, isAdmin, hasOrganization } = useAuth();
   const pathname = usePathname();
+  const { orgId } = useParams<{ orgId?: string }>();
   // usePathname() is locale-prefixed (`/pt/admin/...`); normalize before
   // matching so the guards fire regardless of the active locale.
   const localePath = useMemo(() => stripLocale(pathname), [pathname]);
@@ -71,17 +76,20 @@ export function AdminRouteGuard({
     if (isLoading) return null;
     // Not signed in at all.
     if (!user) return 401;
-    if (localePath.startsWith("/admin/system") && !isAdmin) return 403;
+    // Creation is the shared organization publication flow, not system management.
+    const isHarvesterCreation = localePath.replace(/\/+$/, "") === "/admin/harvesters/new";
+    if (!isAdmin && !isHarvesterCreation && isPathRestricted(localePath, ADMIN_ONLY_PATHS)) {
+      return 403;
+    }
     if (
-      localePath.startsWith("/admin/org") &&
-      !localePath.startsWith("/admin/organizations/new") &&
+      isPathRestricted(localePath, ["/admin/org"]) &&
       !isAdmin &&
-      !hasOrganization
+      (!hasOrganization || (orgId && !user.organizations?.some((org) => org.id === orgId)))
     ) {
       return 403;
     }
     return null;
-  }, [hasOrganization, isAdmin, isLoading, localePath, user]);
+  }, [hasOrganization, isAdmin, isLoading, localePath, orgId, user]);
 
   if (refusal)
     return (
@@ -97,7 +105,7 @@ export function AdminRouteGuard({
         <AdminSideNavigation data={navigation} />
         <div className="admin-layout__content flex items-start justify-center">
           {isLoading ? (
-            <div className="flex items-center justify-center min-h-[200px]">
+            <div className="flex min-h-[200px] items-center justify-center">
               <p className="text-neutral-600">{t("loading")}</p>
             </div>
           ) : (
