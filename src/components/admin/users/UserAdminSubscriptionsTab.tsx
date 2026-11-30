@@ -37,7 +37,7 @@ export default function UserAdminSubscriptionsTab({
           position="center"
           icon={
             <Icon
-              name={(noResults?.icon || "agora-line-bell") as IconName}
+              name={(noResults?.icon || "agora-line-star") as IconName}
               className="w-12 h-12 text-primary-500 icon-xl"
             />
           }

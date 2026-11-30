@@ -417,8 +417,7 @@ export default function PublicProfileClient() {
       {showSubscriptions && (
         <div className="mt-48">
           <h2 className="font-medium text-neutral-900 text-base uppercase mb-24">
-            {subscriptionsTotal}{" "}
-            {t("subscriptions", { count: subscriptionsTotal })}
+            {t("favoritesCount", { count: subscriptionsTotal })}
           </h2>
 
           {isLoadingSubscriptions ? (
