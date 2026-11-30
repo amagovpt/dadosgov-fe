@@ -60,7 +60,7 @@
     "aboutText": "{{name}} is an active publisher on the Open Data Portal, contributing to the transparency and reuse of public information in Portugal.",
     "organizationLabel": "Organization",
     "views": "Views",
-    "followers": "Followers",
+    "followers": "Favorites",
     "totalSuffix": "total",
     "since": "since {{date}}"
   },

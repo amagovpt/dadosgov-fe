@@ -60,7 +60,7 @@
     "aboutText": "{{name}} é um publicador ativo no Portal de Dados Abertos, contribuindo para a transparência e reutilização de informação pública em Portugal.",
     "organizationLabel": "Organização",
     "views": "Visualizações",
-    "followers": "Seguidores",
+    "followers": "Favoritos",
     "totalSuffix": "total",
     "since": "desde {{date}}"
   },
