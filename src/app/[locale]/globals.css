@@ -894,6 +894,21 @@ li.section-name:empty {
 
 /* ------------- 5.13 ADS modal ------------- */
 
+/* The popup can measure its header while hidden. Let the body shrink to the
+   space left by the visible header instead of overflowing the dialog. */
+.agora-popup-dialog {
+  display: flex;
+  flex-direction: column;
+}
+
+.agora-popup-dialog-header {
+  flex-shrink: 0;
+}
+
+.agora-popup-dialog-body {
+  min-height: 0;
+}
+
 /* Keep the live region mounted without letting its padding block page clicks. */
 .agora-toast-list {
   pointer-events: none;
