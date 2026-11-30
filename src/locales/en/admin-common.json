@@ -56,7 +56,7 @@
     "discussedDataservice": "commented on an API",
     "discussedDataset": "commented on a dataset",
     "discussedReuse": "commented on a reuse",
-    "followedDataservice": "followed an API",
+    "followedDataservice": "added an API to favorites",
     "followedDataset": "added a dataset to favorites",
     "followedReuse": "added a reuse to favorites",
     "followedOrganization": "followed an organization",
