@@ -5,8 +5,8 @@
   },
   "tabs": {
     "profile": "Perfil",
-    "subscriptions": "Subscrições",
-    "followings": "Acompanhamentos",
+    "subscriptions": "Favoritos",
+    "followings": "Seguidores",
     "activities": "Atividades"
   },
   "messages": {

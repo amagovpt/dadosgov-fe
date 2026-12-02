@@ -36,6 +36,7 @@ import {
 import type { BoHarvestersPage } from "@/service/types/admin/harvesters";
 import HarvestersAcceptedStatusInfoCard from "@/components/admin/harvesters/form-ui/HarvestersAcceptedStatusInfoCard";
 import { formatHtmlParagraphs } from "@/utils/formatHtmlParagraphs";
+import { ErrorState } from "@/components/Shared/ErrorState";
 
 interface HarvesterDetailClientProps {
   slug: string;
@@ -65,9 +66,9 @@ function CopyUrlButton({ url }: { url: string }) {
       type="button"
       onClick={handleCopy}
       title={copied ? t("actions.copied") : t("actions.copyUrl")}
-      className="flex items-center text-neutral-500 hover:text-primary-600 transition-colors"
+      className="flex items-center text-neutral-500 transition-colors hover:text-primary-600"
     >
-      <Icon name={copied ? "agora-solid-copy" : "agora-line-copy"} className="w-16 h-16" />
+      <Icon name={copied ? "agora-solid-copy" : "agora-line-copy"} className="h-16 w-16" />
     </button>
   );
 }
@@ -116,6 +117,7 @@ export default function HarvesterDetailClient({
   const { show, hide } = usePopupContext();
   const {
     backends,
+    isForbidden,
     isLoading,
     jobs,
     jobsPage,
@@ -125,7 +127,7 @@ export default function HarvesterDetailClient({
     setJobsPageSize,
     setSource,
     source,
-  } = useHarvesterDetailData({ slug });
+  } = useHarvesterDetailData({ slug, orgId });
 
   // Config form state
   const [harvesterName, setHarvesterName] = useState("");
@@ -150,13 +152,18 @@ export default function HarvesterDetailClient({
   const [selectedBackend, setSelectedBackend] = useState("");
   const [featureValues, setFeatureValues] = useState<Record<string, boolean>>({});
   const [extraConfigValues, setExtraConfigValues] = useState<Record<string, string>>({});
-  const { errors: formErrors, setErrors, clearError, focusFirstError } =
-    useFormErrors<HarvesterFormField>();
+  const {
+    errors: formErrors,
+    setErrors,
+    clearError,
+    focusFirstError,
+  } = useFormErrors<HarvesterFormField>();
 
   useEffect(() => {
     if (!source) return;
     const existingFilters =
-      (source.config?.filters as { key?: string; value?: string; type?: string }[] | undefined) || [];
+      (source.config?.filters as { key?: string; value?: string; type?: string }[] | undefined) ||
+      [];
     const storedConfig = readStoredConfig(source);
 
     const frameId = requestAnimationFrame(() => {
@@ -173,7 +180,7 @@ export default function HarvesterDetailClient({
           type: filter.key || "",
           value: String(filter.value || ""),
           mode: filter.type || "include",
-        })),
+        }))
       );
       setFeatureValues(storedConfig.features);
       setExtraConfigValues(storedConfig.extraConfigs);
@@ -262,6 +269,8 @@ export default function HarvesterDetailClient({
     );
   }
 
+  if (isForbidden) return <ErrorState status={403} />;
+
   if (!source) {
     return (
       <div className="admin-page">
@@ -271,7 +280,10 @@ export default function HarvesterDetailClient({
   }
 
   const validationState = source.validation?.state || "pending";
-  const validationLabels: Record<string, { label: string; variant: "warning" | "success" | "danger" }> = {
+  const validationLabels: Record<
+    string,
+    { label: string; variant: "warning" | "success" | "danger" }
+  > = {
     pending: { label: t("admin-harvesters:validation.labels.pending"), variant: "warning" },
     accepted: { label: t("admin-harvesters:validation.labels.accepted"), variant: "success" },
     refused: { label: t("admin-harvesters:validation.labels.refused"), variant: "danger" },
@@ -296,9 +308,7 @@ export default function HarvesterDetailClient({
       ];
 
   return (
-    <AdminLayout breadcrumbItems={breadcrumbItems}
-      title={source.name}
-    >
+    <AdminLayout breadcrumbItems={breadcrumbItems} title={source.name}>
       {saveError && (
         <div className="mb-16">
           <StatusCard variant="danger" showIcon description={saveError} />
@@ -315,37 +325,39 @@ export default function HarvesterDetailClient({
       )}
 
       {/* Metadata info */}
-      <div className="flex flex-col gap-8 text-sm text-neutral-800 mb-24">
+      <div className="text-sm mb-24 flex flex-col gap-8 text-neutral-800">
         <div className="flex items-center gap-8">
-          <Icon name="agora-line-info-mark" className="w-16 h-16" />
+          <Icon name="agora-line-info-mark" className="h-16 w-16" />
           <span>
             <strong>{t("admin-harvesters:detail.fields.implementation")}:</strong> {source.backend}
           </span>
         </div>
         <div className="flex items-center gap-8">
-          <Icon name="agora-line-buildings" className="w-16 h-16" />
+          <Icon name="agora-line-buildings" className="h-16 w-16" />
           <span>
             <strong>{t("admin-harvesters:fields.producer")}:</strong>{" "}
             {source.organization?.name || "—"}
           </span>
         </div>
         <div className="flex items-center gap-8">
-          <Icon name="agora-line-globe" className="w-16 h-16" />
+          <Icon name="agora-line-globe" className="h-16 w-16" />
           <span>
             <strong>{t("admin-harvesters:detail.fields.url")}:</strong>{" "}
-            <code className="text-xs" title={source.url}>{source.url.length > 100 ? `${source.url.slice(0, 100)}...` : source.url}</code>
+            <code className="text-xs" title={source.url}>
+              {source.url.length > 100 ? `${source.url.slice(0, 100)}...` : source.url}
+            </code>
           </span>
           <CopyUrlButton url={source.url} />
         </div>
         <div className="flex items-center gap-8">
-          <Icon name="agora-line-calendar" className="w-16 h-16" />
+          <Icon name="agora-line-calendar" className="h-16 w-16" />
           <span>
             <strong>{t("admin-harvesters:detail.fields.schedule")}:</strong>{" "}
             {source.schedule || t("admin-harvesters:detail.notApplicable")}
           </span>
         </div>
         <div className="flex items-center gap-8">
-          <Icon name="agora-line-check-circle" className="w-16 h-16" />
+          <Icon name="agora-line-check-circle" className="h-16 w-16" />
           <span>
             <strong>{t("admin-harvesters:detail.fields.status")}:</strong>{" "}
             <Pill variant={validationInfo.variant}>{validationInfo.label}</Pill>
@@ -356,14 +368,22 @@ export default function HarvesterDetailClient({
       {/* Validation pending banner */}
       {validationState === "pending" &&
       ((isAdmin && pageContent.pendingAdminCard) || (!isAdmin && pageContent.pendingOwnerCard)) ? (
-        <div className="bg-neutral-100 rounded p-24 flex flex-col gap-8 mb-24" style={{ maxWidth: "calc(100% - var(--admin-auxiliar-width) - var(--admin-auxiliar-gap))" }}>
+        <div
+          className="rounded mb-24 flex flex-col gap-8 bg-neutral-100 p-24"
+          style={{
+            maxWidth: "calc(100% - var(--admin-auxiliar-width) - var(--admin-auxiliar-gap))",
+          }}
+        >
           {isAdmin ? (
             <>
               <p className="text-sm font-bold text-neutral-900">
                 {pageContent.pendingAdminCard!.title}
               </p>
               <div className="text-sm text-neutral-700">
-                {formatHtmlParagraphs(pageContent.pendingAdminCard!.description, "text-sm text-neutral-700")}
+                {formatHtmlParagraphs(
+                  pageContent.pendingAdminCard!.description,
+                  "text-sm text-neutral-700"
+                )}
               </div>
               <div className="flex items-center gap-16 pt-8">
                 <Button
@@ -393,7 +413,10 @@ export default function HarvesterDetailClient({
                 {pageContent.pendingOwnerCard!.title}
               </p>
               <div className="text-sm text-neutral-700">
-                {formatHtmlParagraphs(pageContent.pendingOwnerCard!.description, "text-sm text-neutral-700")}
+                {formatHtmlParagraphs(
+                  pageContent.pendingOwnerCard!.description,
+                  "text-sm text-neutral-700"
+                )}
               </div>
             </>
           )}
@@ -403,7 +426,6 @@ export default function HarvesterDetailClient({
       {validationState === "accepted" && pageContent.acceptedStatusInfo?.description ? (
         <HarvestersAcceptedStatusInfoCard content={pageContent.acceptedStatusInfo} />
       ) : null}
-
 
       {/* Tabs */}
       <Tabs
@@ -465,7 +487,9 @@ export default function HarvesterDetailClient({
               featureValues={featureValues}
               extraConfigValues={extraConfigValues}
               onToggleFeature={(key) =>
-                setFeatureValues((previous) => toggleFeatureValue(previous, key, activeBackendFeatures))
+                setFeatureValues((previous) =>
+                  toggleFeatureValue(previous, key, activeBackendFeatures)
+                )
               }
               onExtraConfigChange={(key, value) =>
                 setExtraConfigValues((previous) => ({ ...previous, [key]: value }))
@@ -482,14 +506,16 @@ export default function HarvesterDetailClient({
               previewJob={previewJob}
               previewError={previewError}
               onPreview={handlePreviewHarvester}
-              onDelete={() => show(
-                <DeleteHarvesterPopupContent onClose={hide} onConfirm={handleDeleteHarvester} />,
-                {
-                  title: t("admin-harvesters:actions.deleteHarvester"),
-                  closeAriaLabel: t("admin-harvesters:validation.popup.closeAriaLabel"),
-                  dimensions: "m",
-                }
-              )}
+              onDelete={() =>
+                show(
+                  <DeleteHarvesterPopupContent onClose={hide} onConfirm={handleDeleteHarvester} />,
+                  {
+                    title: t("admin-harvesters:actions.deleteHarvester"),
+                    closeAriaLabel: t("admin-harvesters:validation.popup.closeAriaLabel"),
+                    dimensions: "m",
+                  }
+                )
+              }
               canEdit={canEditSource}
               canEditAdvanced={canEditAdvanced}
               canPreview={can(source, "preview")}

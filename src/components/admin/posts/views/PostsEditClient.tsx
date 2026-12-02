@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { Reply } from "lucide-react";
 import {
   Button,
-  Icon,
   StatusCard,
   Tab,
   TabBody,
@@ -14,6 +14,7 @@ import {
   usePopupContext,
 } from "@ama-pt/agora-design-system";
 import AdminLayout from "@/components/Layout/AdminLayout";
+import { ResourceStatusBadge } from "@/components/admin/ResourceStatusBadge";
 import {
   deletePost,
   fetchPost,
@@ -36,7 +37,8 @@ import {
   validatePostContent,
   validatePostMetadata,
 } from "@/components/admin/posts/form-state/postFormModel";
-import type { BoPostsPage } from "@/service/types/admin/posts";
+import { localizeHref } from "@/utils/localizeHref";
+import { splitLocale } from "@/utils/stripLocale";
 
 function DeletePostPopupContent({
   labels,
@@ -72,14 +74,11 @@ function DeletePostPopupContent({
   );
 }
 
-interface PostsEditClientProps {
-  pageContent: BoPostsPage;
-}
-
-export default function PostsEditClient({ pageContent }: PostsEditClientProps) {
+export default function PostsEditClient() {
   const { t } = useTranslation(["admin-common", "admin-posts"]);
   const params = useParams();
   const router = useRouter();
+  const { locale } = splitLocale(usePathname());
   const { show, hide } = usePopupContext();
   const postId = params.postId as string;
 
@@ -268,6 +267,25 @@ export default function PostsEditClient({ pageContent }: PostsEditClientProps) {
     }
   };
 
+  const handleOpenDeletePopup = () => {
+    show(
+      <DeletePostPopupContent
+        labels={{
+          description: t("admin-posts:edit.deletePopupDescription"),
+          cancel: t("admin-common:actions.cancel"),
+          delete: t("admin-common:actions.delete"),
+        }}
+        onClose={hide}
+        onConfirm={handleDelete}
+      />,
+      {
+        title: t("admin-posts:edit.deletePopupTitle"),
+        closeAriaLabel: t("admin-common:deleteAccount.closeAriaLabel"),
+        dimensions: "m",
+      }
+    );
+  };
+
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || !files.length) return;
@@ -342,19 +360,66 @@ export default function PostsEditClient({ pageContent }: PostsEditClientProps) {
         { label: post.name },
       ]}
       title={post.name}
+      className="gap-64 pb-64 [&_.agora-btn]:py-[14px]"
+      breadcrumbClassName="[&_li:first-child>span]:border-b-2 [&_li:first-child>span]:border-neutral-900 [&_li:first-child>span]:py-2"
+      headerClassName="xl:items-center"
+      headerInfoClassName="w-full max-w-[592px]"
+      headerMeta={
+        <ResourceStatusBadge
+          item={{ private: !post.published }}
+          labels={{ public: t("admin-posts:list.published") }}
+          display="pill"
+          className="h-32! w-fit rounded-[999px]! px-16! text-s-regular"
+        />
+      }
       headerAction={
         <Button
           variant="primary"
-          appearance="outline"
-          onClick={() => window.open(`/noticias/${post.slug}`, "_blank")}
+          hasIcon
+          appearance={post.published ? "outline" : "solid"}
+          leadingIcon={post.published ? undefined : "agora-line-calendar"}
+          leadingIconHover={post.published ? undefined : "agora-solid-calendar"}
+          disabled={isSaving}
+          onClick={post.published ? handleUnpublish : handleRepublish}
         >
-          <span className="admin-edit-info__btn-content">
-            <Icon name="agora-line-eye" className="w-16 h-16" />
-            {t("admin-posts:edit.viewPage")}
+          <span className="flex items-center gap-8">
+            {post.published && <Reply className="fill-none!" aria-hidden />}
+            {t(post.published ? "admin-posts:edit.moveToDraft" : "admin-posts:steps.publishArticle")}
           </span>
         </Button>
       }
     >
+      <div className="flex flex-wrap items-center justify-start gap-8 md:justify-end">
+        <Button
+          appearance="link"
+          variant="danger"
+          hasIcon
+          leadingIcon="agora-line-trash"
+          leadingIconHover="agora-solid-trash"
+          disabled={isSaving}
+          onClick={handleOpenDeletePopup}
+        >
+          {t("admin-common:actions.delete")}
+        </Button>
+        <span aria-hidden="true" className="hidden h-[60px] w-px bg-neutral-700 md:block" />
+        <Button
+          appearance="link"
+          variant="primary"
+          hasIcon
+          leadingIcon="agora-line-eye"
+          leadingIconHover="agora-solid-eye"
+          onClick={() =>
+            window.open(
+              localizeHref(`/noticias/${post.slug}`, locale),
+              "_blank",
+              "noopener,noreferrer"
+            )
+          }
+        >
+          {t("admin-posts:edit.viewPublicPage")}
+        </Button>
+      </div>
+
       {apiError && <StatusCard variant="danger" showIcon description={apiError} />}
       {apiSuccess && <StatusCard variant="success" showIcon description={apiSuccess} />}
 
@@ -381,9 +446,6 @@ export default function PostsEditClient({ pageContent }: PostsEditClientProps) {
               hasTitleError={hasError("articleTitle")}
               hasHeaderError={false}
               isSaving={isSaving}
-              unpublishCard={pageContent.unpublishCard}
-              republishCard={pageContent.republishCard}
-              deleteCard={pageContent.deleteCard}
               onTitleChange={(event) => {
                 setArticleTitle(event.target.value);
                 if (event.target.value.trim()) {
@@ -399,26 +461,6 @@ export default function PostsEditClient({ pageContent }: PostsEditClientProps) {
               onImageChange={handleImageUpload}
               onImageSecurityError={() => setImageError(POISONED_FILE_WARNING)}
               onSaveMetadata={handleSaveMetadata}
-              onUnpublish={handleUnpublish}
-              onRepublish={handleRepublish}
-              onOpenDeletePopup={() => {
-                show(
-                  <DeletePostPopupContent
-                    labels={{
-                      description: t("admin-posts:edit.deletePopupDescription"),
-                      cancel: t("admin-common:actions.cancel"),
-                      delete: t("admin-common:actions.delete"),
-                    }}
-                    onClose={hide}
-                    onConfirm={handleDelete}
-                  />,
-                  {
-                    title: t("admin-posts:edit.deletePopupTitle"),
-                    closeAriaLabel: t("admin-common:deleteAccount.closeAriaLabel"),
-                    dimensions: "m",
-                  }
-                );
-              }}
             />
           </TabBody>
         </Tab>

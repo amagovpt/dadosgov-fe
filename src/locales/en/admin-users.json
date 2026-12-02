@@ -6,7 +6,7 @@
   "tabs": {
     "profile": "Profile",
     "activities": "Activities",
-    "subscriptions": "Subscriptions",
+    "subscriptions": "Favorites",
     "followings": "Followers"
   },
   "deletePopup": {
@@ -52,7 +52,7 @@
     "next": "Next"
   },
   "subscriptions": {
-    "loading": "Loading subscriptions..."
+    "loading": "Loading favorites..."
   },
   "list": {
     "filterPlaceholder": "Filter by profile",

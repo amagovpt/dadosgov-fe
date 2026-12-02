@@ -8,10 +8,11 @@
   },
   "sort": {
     "ariaLabel": "Ordenar por {{label}}",
-    "relevancia": "Relevância",
-    "mais_dados": "Mais dados",
-    "mais_reutilizacoes": "Mais reutilizações",
-    "subscritores": "Subscritores"
+    "dados": "Dados",
+    "alfabetica": "A-Z",
+    "reutilizacoes": "Reutilizações",
+    "recentes": "Recente",
+    "antigos": "Antigo"
   },
   "noResults": {
     "title": "Nenhuma organização encontrada",
@@ -59,7 +60,7 @@
     "aboutText": "{{name}} é um publicador ativo no Portal de Dados Abertos, contribuindo para a transparência e reutilização de informação pública em Portugal.",
     "organizationLabel": "Organização",
     "views": "Visualizações",
-    "followers": "Seguidores",
+    "followers": "Favoritos",
     "totalSuffix": "total",
     "since": "desde {{date}}"
   },
