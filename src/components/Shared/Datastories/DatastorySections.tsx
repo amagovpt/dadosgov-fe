@@ -7,6 +7,7 @@ import { RelatedDatastories } from "./Sections/RelatedDatastories";
 import Timeline from "./Sections/Timeline";
 import PublicAdminStructure from "./Sections/PublicAdminStructure";
 import Summary from "./Sections/Summary";
+import Items from "./Sections/Items";
 
 type SectionBg = "white" | "primary";
 
@@ -59,6 +60,8 @@ export default function DatastorySections({ isFirstSectionWhite, sections }: Dat
         return (
           <Iframe key={`section-${index}`} {...section} className={"-mb-104 bg-primary-700"} />
         );
+      case "section-datastory-items":
+        return <Items key={`section-${index}`} {...section} className="bg-white" />;
       case "section-datastory-related-datastory":
         return <RelatedDatastories key={`section-${index}`} {...section} />;
       case "section-datastory-datasets":
