@@ -210,6 +210,7 @@ export async function getDatastory(slug: string, locale: string = "pt"): Promise
                 subtitle
                 description
               }
+              descriptionBottom
             }
           }
           sections {
@@ -234,14 +235,26 @@ export async function getDatastory(slug: string, locale: string = "pt"): Promise
                   }
                 }
                 ... on SectionDatastoryBignumbersIframeComponent {
+                  schemaName
                   id
                   active
-                  schemaName
                   title
                   iframe {
                     source
                     classNames
                     classNameIframeBackground
+                  }
+                }
+                ... on SectionDatastoryItemsComponent {
+                  schemaName
+                  id
+                  active
+                  title
+                  description
+                  itemsTitle
+                  items {
+                    children
+                    icon
                   }
                 }
                 ... on SectionDatastoryIframeComponent {

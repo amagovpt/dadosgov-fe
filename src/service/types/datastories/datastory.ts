@@ -49,6 +49,7 @@ export type DatastoryHero = {
   index: Index;
   breadcrumbs: BreadcrumbItem[];
   modal?: DatastoryHeroModal;
+  descriptionBottom?: string;
 };
 
 // ----------------------------------------------------------------------------------------------
@@ -123,6 +124,23 @@ export type PublicAdminStructureSection = {
   active?: boolean;
   title: string;
   parts: PublicAdminStructure;
+};
+
+// ----------------------------------------------------------------------------------------------
+
+export type Item = {
+  children: string;
+  icon: string;
+};
+
+export type ItemsSection = {
+  schemaName: "section-datastory-items";
+  id: string;
+  active?: boolean;
+  title?: string;
+  description?: string;
+  itemsTitle?: string;
+  items?: Item[];
 };
 
 // ----------------------------------------------------------------------------------------------
@@ -230,6 +248,7 @@ export type DatastorySection =
   | TimelineSection
   | PublicAdminStructureSection
   | IframeSection
+  | ItemsSection
   | RelatedSection
   | SourceSection
   | OtherSection
