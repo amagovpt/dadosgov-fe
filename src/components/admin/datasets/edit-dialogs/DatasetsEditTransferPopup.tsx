@@ -38,6 +38,15 @@ export default function DatasetsEditTransferPopup({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showRecipientError, setShowRecipientError] = useState(false);
 
+  function handleRecipientChange(
+    recipientClass: RecipientSelection["class"],
+    selection: RecipientSelection | null
+  ) {
+    // Clearing the other dropdown must preserve the newly selected recipient.
+    setRecipient((current) => selection ?? (current?.class === recipientClass ? null : current));
+    if (selection) setShowRecipientError(false);
+  }
+
   useLayoutEffect(() => {
     const trigger = document.activeElement;
     const ownDialog = dialogRef.current;
@@ -174,14 +183,24 @@ export default function DatasetsEditTransferPopup({
                     />
                   )}
                   <RecipientSelect
-                    id={`${id}-recipient`}
-                    label={t("edit.transferRecipientLabel")}
-                    required
-                    placeholder={t("edit.transferRecipientPlaceholder")}
-                    onChange={(selection) => {
-                      setRecipient(selection);
-                      if (selection) setShowRecipientError(false);
-                    }}
+                    id={`${id}-organization`}
+                    label={t("transfer.organization")}
+                    required={false}
+                    placeholder=""
+                    recipientClass="Organization"
+                    value={recipient?.class === "Organization" ? recipient : null}
+                    onChange={(selection) => handleRecipientChange("Organization", selection)}
+                    hasError={showRecipientError}
+                    errorFeedbackText={t("edit.transferRecipientRequired")}
+                  />
+                  <RecipientSelect
+                    id={`${id}-user`}
+                    label={t("transfer.user")}
+                    required={false}
+                    placeholder=""
+                    recipientClass="User"
+                    value={recipient?.class === "User" ? recipient : null}
+                    onChange={(selection) => handleRecipientChange("User", selection)}
                     hasError={showRecipientError}
                     errorFeedbackText={t("edit.transferRecipientRequired")}
                   />

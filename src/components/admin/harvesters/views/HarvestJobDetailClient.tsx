@@ -23,6 +23,7 @@ import StatusDot from "@/components/admin/StatusDot";
 import { fetchHarvestJob, fetchHarvester } from "@/service/api/harvesters";
 import type { HarvestJob, HarvestItem, HarvestSource } from "@/service/types/harvester";
 import TextLink from "@/components/Primitives/TextLink";
+import { ErrorState } from "@/components/Shared/ErrorState";
 
 interface HarvestJobDetailClientProps {
   slug: string;
@@ -124,17 +125,19 @@ function ItemsTable({
               <TableRow>
                 <TableCell headerLabel="ID">
                   <div className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-1">
+                    <div className="gap-1 flex flex-col">
                       <span className="font-sans text-[10px] text-neutral-400">
                         {t("admin-harvesters:jobDetail.table.remoteId")}:
                       </span>
-                      <span className="font-mono text-xs text-neutral-800 break-all">{item.remote_id}</span>
+                      <span className="font-mono text-xs break-all text-neutral-800">
+                        {item.remote_id}
+                      </span>
                     </div>
                     {(() => {
                       const internalId = item.dataset?.id ?? extractDatasetId(item.errors);
                       return internalId ? (
                         <span className="font-mono text-[10px] text-neutral-500">
-                          <span className="font-sans text-neutral-400 mr-4">
+                          <span className="mr-4 font-sans text-neutral-400">
                             {t("admin-harvesters:jobDetail.table.dadosGovId")}:
                           </span>
                           {internalId}
@@ -182,7 +185,7 @@ function ItemsTable({
                           ? t("admin-harvesters:jobDetail.table.closeLogs")
                           : t("admin-harvesters:jobDetail.table.viewErrorLogs")
                       }
-                      className="flex items-center gap-4 text-red-600 hover:text-red-800 transition-colors"
+                      className="text-red-600 hover:text-red-800 flex items-center gap-4 transition-colors"
                     >
                       <span className="text-xs font-semibold">{item.errors.length}</span>
                       <Icon
@@ -206,16 +209,16 @@ function ItemsTable({
                     {(() => {
                       const internalId = item.dataset?.id ?? extractDatasetId(item.errors);
                       return (
-                        <div className="mb-12 flex flex-wrap gap-16 rounded border border-neutral-200 bg-white px-12 py-8 text-[11px] font-mono">
+                        <div className="rounded font-mono mb-12 flex flex-wrap gap-16 border border-neutral-200 bg-white px-12 py-8 text-[11px]">
                           <span>
-                            <span className="text-neutral-400 font-sans">
+                            <span className="font-sans text-neutral-400">
                               {t("admin-harvesters:jobDetail.table.remoteId")}:{" "}
                             </span>
                             <span className="text-neutral-700">{item.remote_id}</span>
                           </span>
                           {internalId && (
                             <span>
-                              <span className="text-neutral-400 font-sans">
+                              <span className="font-sans text-neutral-400">
                                 {t("admin-harvesters:jobDetail.table.dadosGovId")}:{" "}
                               </span>
                               <span className="text-neutral-700">{internalId}</span>
@@ -226,10 +229,10 @@ function ItemsTable({
                     })()}
                     <ul className="flex flex-col gap-6">
                       {item.errors.map((err, j) => (
-                        <li key={j} className="rounded border border-red-200 bg-red-50 px-12 py-8">
-                          <p className="text-xs font-semibold text-red-800">{err.message}</p>
+                        <li key={j} className="rounded border-red-200 bg-red-50 border px-12 py-8">
+                          <p className="text-xs text-red-800 font-semibold">{err.message}</p>
                           {err.details && (
-                            <p className="mt-4 text-[11px] text-red-600 font-mono opacity-80">
+                            <p className="text-red-600 font-mono mt-4 text-[11px] opacity-80">
                               {err.details}
                             </p>
                           )}
@@ -256,6 +259,7 @@ export default function HarvestJobDetailClient({
   const [job, setJob] = useState<HarvestJob | null>(null);
   const [source, setSource] = useState<HarvestSource | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isForbidden, setIsForbidden] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -263,22 +267,40 @@ export default function HarvestJobDetailClient({
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function load() {
       try {
-        const [jobData, sourceData] = await Promise.all([
-          fetchHarvestJob(jobId),
-          fetchHarvester(slug),
-        ]);
-        setJob(jobData);
+        const sourceData = await fetchHarvester(slug);
+        if (cancelled) return;
         setSource(sourceData);
+        setJob(null);
+        const wrongOrganization = Boolean(
+          orgId && sourceData && sourceData.organization?.id !== orgId
+        );
+        setIsForbidden(wrongOrganization);
+        if (wrongOrganization) {
+          return;
+        }
+        if (!sourceData) return;
+
+        const jobData = await fetchHarvestJob(jobId);
+        if (cancelled) return;
+        // The job ID must also belong to the source named in the URL.
+        const forbidden = Boolean(jobData && jobData.source !== sourceData.id);
+        setIsForbidden(forbidden);
+        setJob(forbidden ? null : jobData);
       } catch (error) {
         console.error("Error loading harvest job:", error);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
     load();
-  }, [jobId, slug]);
+    return () => {
+      cancelled = true;
+    };
+  }, [jobId, slug, orgId]);
 
   const handleSearch = (value: string) => {
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
@@ -324,10 +346,16 @@ export default function HarvestJobDetailClient({
     );
   }
 
+  if (isForbidden) return <ErrorState status={403} />;
+
   if (!job) {
     return (
       <div className="admin-page">
-        <StatusCard variant="danger" showIcon description={t("admin-harvesters:jobDetail.notFound")} />
+        <StatusCard
+          variant="danger"
+          showIcon
+          description={t("admin-harvesters:jobDetail.notFound")}
+        />
       </div>
     );
   }
@@ -366,7 +394,6 @@ export default function HarvestJobDetailClient({
       title={job.id.toUpperCase()}
       headerAction={null}
     >
-
       {/* Metadata */}
       <div className="text-sm mb-24 flex flex-col gap-8 text-neutral-800">
         <div className="flex items-center gap-8">
@@ -434,13 +461,13 @@ export default function HarvestJobDetailClient({
       </div>
 
       {/* Items table */}
-      <div className="mb-16 flex flex-col-reverse  justify-between gap-32">
+      <div className="mb-16 flex flex-col-reverse justify-between gap-32">
         <h2 className="text-lg font-bold text-neutral-900">
           {t("admin-harvesters:jobDetail.itemsHeading", { count: filteredItems.length })}
         </h2>
         {items.length > 0 && (
-          <div className="flex items-end gap-16 w-full">
-            <div className="admin-search-wrapper xl:w-1/2 w-full ">
+          <div className="flex w-full items-end gap-16">
+            <div className="admin-search-wrapper w-full xl:w-1/2">
               <AdminSearchBar
                 hasVoiceActionButton={false}
                 label={t("admin-harvesters:jobDetail.searchLabel")}

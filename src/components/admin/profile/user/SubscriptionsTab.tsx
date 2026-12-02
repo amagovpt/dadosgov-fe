@@ -32,7 +32,7 @@ export function SubscriptionsTab({ subscriptions, isLoading }: SubscriptionsTabP
         <CardNoResults
           className="admin-page__empty"
           position="center"
-          icon={<Icon name="agora-line-bell" className="icon-xl h-12 w-12 text-primary-500" />}
+          icon={<Icon name="agora-line-star" className="icon-xl h-12 w-12 text-primary-500" />}
           title={t("subscriptions.emptyTitle")}
           description={t("subscriptions.emptyDescription")}
           hasAnchor={false}
