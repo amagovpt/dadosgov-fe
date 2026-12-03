@@ -1,22 +1,25 @@
 {
+  "featured": "Featured data story",
+  "searchByKeyword": "Search by keyword",
+  "filter": "Filter",
+  "seeDetails": "See data story in detail",
+  "viewsSuffix_one": "view",
+  "viewsSuffix_other": "views",
+  "sortBy": "Sort by {{label}}",
+  "sort": {
+    "relevancia": "Relevance",
+    "recente": "Most recent",
+    "antigo": "Oldest"
+  },
   "filters": {
-    "updated": {
-      "updated": "Update date",
-      "last30d": "Last 30 days",
-      "last12M": "Last 12 months",
-      "last3y": "Last 3 years"
-    },
     "themes": {
       "themes": "Themes"
     },
-    "tags": {
-      "tags": "Keywords",
-      "searchPlaceholder": "Type to search...",
-      "minCharsMessage": "Type at least 2 characters...",
-      "emptyMessage": "No results"
-    },
-    "all": "All",
-    "clear": "Clear filters",
-    "advanced": "Advanced filters"
+    "views": {
+      "views": "Views",
+      "none": "No views",
+      "between": "{{min}} to {{max}}",
+      "atLeast": "{{min}} or more"
+    }
   }
 }
