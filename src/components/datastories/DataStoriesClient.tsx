@@ -73,11 +73,11 @@ export default function DataStoriesClient({
         <Hero.Content>
           <Hero.Title>{pageContent.hero.title}</Hero.Title>
           <Hero.Description description={formatHtmlParagraphs(pageContent.hero.description)} />
-          {updatedAt ? (
+          {/* {updatedAt ? (
             <p className="mt-32 text-s-regular text-white">
               {t("common:updatedAt", { date: updatedAt })}
             </p>
-          ) : null}
+          ) : null} */}
         </Hero.Content>
       </Hero.Root>
 
