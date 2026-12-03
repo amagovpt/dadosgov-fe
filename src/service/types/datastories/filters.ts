@@ -1,10 +1,6 @@
-export interface DataStoriesToggleState {
-  [key: string]: string;
-  temas: string;
-  atualizacao: string;
-}
-
 export interface DataStoriesFilterState {
-  toggles: DataStoriesToggleState;
-  tags: string[];
+  /** Selected `theme` ids; empty means every theme. */
+  temas: string[];
+  /** Selected view-range ids (`DATA_STORIES_VIEW_RANGES`); empty means any count. */
+  vistas: string[];
 }
