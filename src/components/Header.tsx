@@ -267,12 +267,10 @@ export const Header = ({ data }: { data: HeaderNavigationData }) => {
             <EcosystemPanel
               text={<span>{t("header.ecosystem")}</span>}
               logo={
-                <Image
-                  src="/Ecossistema/arte_black_simple.svg"
-                  alt="arte.gov.pt"
-                  width={42}
-                  height={16}
-                  className="h-16 w-auto self-center"
+                <span
+                  role="img"
+                  aria-label="ARTE"
+                  className="block h-16 w-[42.5px] shrink-0 self-center bg-current mask-[url(/Ecossistema/arte_black_simple.svg)] mask-contain mask-center mask-no-repeat"
                 />
               }
             >
@@ -284,6 +282,8 @@ export const Header = ({ data }: { data: HeaderNavigationData }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   appearance="link"
+                  variant="neutral"
+                  className="hover:text-primary-600! hover:decoration-primary-600!"
                 >
                   <span
                     className="flex h-32 w-32 shrink-0 items-center justify-center rounded-full"
