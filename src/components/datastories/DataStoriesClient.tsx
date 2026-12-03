@@ -1,213 +1,189 @@
 ﻿"use client";
 
-import { useState, type MouseEvent } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { CardLinks, Button } from "@ama-pt/agora-design-system";
-import { Pagination } from "@/components/Pagination";
-import { Hero } from "@/components/Shared/Hero";
-import SearchFilter from "@/components/Shared/SearchFilter";
-import { Datastories, DataStoriesPage } from "@/service/types/datastories/datastories";
-import { DataStoriesFilterState } from "@/service/types/datastories/filters";
-import { formatHtmlParagraphs } from "@/utils/formatHtmlParagraphs";
-import { getAssets } from "@/utils/getAssets";
-import { formatDateToTimeAgo } from "@/utils/formatDate";
-import { DataStoriesFilters } from "@/components/datastories/DataStoriesFilters";
-import { DATA_STORIES_PAGE_SIZE } from "@/utils/dataStoriesListingQuery";
-import { useDataStoriesListing } from "@/hooks/useDataStoriesListing";
-import { useDatastoriesViews } from "@/hooks/useDatastoriesViews";
-import { twJoin } from "tailwind-merge";
+import { useCallback, useMemo, useRef } from "react";
+import { Toggle, ToggleGroup } from "@ama-pt/agora-design-system";
 import { useTranslation } from "react-i18next";
+import { buildPageUrl, Pagination } from "@/components/Pagination";
+import { Hero } from "@/components/Shared/Hero";
+import { Datastories, DataStoriesPage } from "@/service/types/datastories/datastories";
+import { formatHtmlParagraphs } from "@/utils/formatHtmlParagraphs";
+import { formatPortalDate } from "@/utils/formatDate";
+import {
+  DATA_STORIES_PAGE_SIZE,
+  DATA_STORIES_SORTS,
+  getFeaturedDataStories,
+  getLatestDataStoryDate,
+} from "@/utils/dataStoriesListingQuery";
+import { DataStoriesFilters } from "@/components/datastories/DataStoriesFilters";
+import { DataStoryCard } from "@/components/datastories/DataStoryCard";
+import { useDataStoriesListing } from "@/hooks/useDataStoriesListing";
 import FoNoResults from "../common/FoNoResults";
 
 interface DataStoriesClientProps {
-  currentPage: number;
-  initialFilters?: { q?: string; sort?: string };
   pageContent: DataStoriesPage;
   datastories: Datastories;
+  views: Record<string, number> | null;
 }
 
 export default function DataStoriesClient({
-  currentPage,
-  initialFilters,
   pageContent,
   datastories,
+  views,
 }: DataStoriesClientProps) {
-  const router = useRouter();
-  const stories = Array.isArray(datastories) ? datastories : [];
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<DataStoriesFilterState>({
-    toggles: { temas: "all", atualizacao: "all" },
-    tags: [],
-  });
+  const { t, i18n } = useTranslation(["datastories", "common"]);
+  const dateLocale = i18n.language === "en" ? "en" : "pt";
+  const stories = useMemo(() => (Array.isArray(datastories) ? datastories : []), [datastories]);
 
+  const resultsRef = useRef<HTMLDivElement>(null);
   const {
+    activeFilters,
     activePage,
-    buildUrl,
+    handleFiltersChange,
     handleSearch,
+    handleSortChange,
     pagedStories,
-    replaceWith,
     searchQuery,
     setSearchQuery,
+    sort,
     total,
-  } = useDataStoriesListing({
-    currentPage,
-    initialQuery: initialFilters?.q,
-    stories,
-    activeFilters,
-  });
-  const { t, i18n } = useTranslation("common");
-  // Only the cards on screen: the request follows the page, the search and the filters.
-  const views = useDatastoriesViews(pagedStories.map((story) => story.slug));
+  } = useDataStoriesListing({ stories, views });
+
+  const featuredStories = useMemo(() => getFeaturedDataStories(stories), [stories]);
+  const latestDate = getLatestDataStoryDate(stories);
+  const updatedAt = latestDate ? formatPortalDate(latestDate, "dd.MM.yyyy", dateLocale) : "";
+
+  const goToPage = useCallback(
+    (page: number) => {
+      if (page === activePage) return;
+      window.history.pushState(null, "", buildPageUrl(page));
+
+      const results = resultsRef.current;
+      if (results && results.getBoundingClientRect().top < 0) {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        results.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+    },
+    [activePage]
+  );
 
   return (
-    <main className="flex w-full flex-col items-center justify-center gap-32 bg-primary-50">
+    <main className="flex w-full flex-col items-center bg-white">
       <Hero.Root>
         <Hero.Breadcrumb />
         <Hero.Content>
           <Hero.Title>{pageContent.hero.title}</Hero.Title>
           <Hero.Description description={formatHtmlParagraphs(pageContent.hero.description)} />
+          {updatedAt ? (
+            <p className="mt-32 text-s-regular text-white">
+              {t("common:updatedAt", { date: updatedAt })}
+            </p>
+          ) : null}
         </Hero.Content>
       </Hero.Root>
 
-      {/* Search Filter */}
-      <SearchFilter
-        id="datastories-search"
-        label={pageContent.search.label}
-        placeholder={pageContent.search.placeholder}
-        value={searchQuery}
-        onChange={setSearchQuery}
-        onSearch={handleSearch}
-        examplesText={pageContent.search.hint}
-      />
-      {/* Main Content */}
-      <div className="container flex flex-col items-center justify-center gap-24 py-64">
-        {/* Results count + Sort toggles */}
-        <div className="flex w-full flex-col gap-16 xl:flex-row">
-          <div className="flex w-full flex-row items-end gap-32">
-            <Button
-              appearance="outline"
-              variant="neutral"
-              hasIcon
-              {...(filtersOpen
-                ? {
-                    leadingIcon: "agora-line-chevron-left",
-                    leadingIconHover: "agora-solid-chevron-left",
-                  }
-                : {
-                    trailingIcon: "agora-line-chevron-right",
-                    trailingIconHover: "agora-solid-chevron-right",
-                  })}
-              onClick={() => setFiltersOpen(!filtersOpen)}
-            >
-              {filtersOpen ? t("filters.hideFilters") : t("filters.openFilters")}
-            </Button>
-            <span className="whitespace-nowrap text-l-regular text-neutral-900">
-              {t("results", { count: total })}
-            </span>
-          </div>
-        </div>
-        <div className="divider-neutral-200 mb-24" />
-        <div className={`grid w-full gap-32 ${filtersOpen ? "grid-cols-12" : ""}`}>
-          {/* Sidebar */}
-          {filtersOpen && (
-            <DataStoriesFilters
-              stories={stories}
-              onFiltersChange={setActiveFilters}
-              onClearSearch={() => {
-                setSearchQuery("");
-                replaceWith({ q: null, page: 1 });
-              }}
-            />
-          )}
-
-          {/* Results Area */}
-          <div className={filtersOpen ? "col-span-8" : "col-span-full"}>
-            <div
-              className={twJoin(
-                "grid gap-32",
-                filtersOpen ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2"
-              )}
-            >
-              {pagedStories.length > 0 ? (
-                pagedStories.map((story) => {
-                  const timeAgo = formatDateToTimeAgo(story.createdAt);
-                  return (
-                    <div key={story.slug} className="h-full">
-                      <CardLinks
-                        onClick={() => router.push(`/datastories/${story.slug}`)}
-                        className="h-full! cursor-pointer text-neutral-900 [&_.card-links-container]:h-full! [&_.content]:flex-col! [&_.content]:xl:flex-row-reverse! [&_.text-content]:w-full!"
-                        variant="transparent"
-                        image={{
-                          src:
-                            story.image && story.image[0]
-                              ? getAssets(story.image[0].id)
-                              : "/card-full-image.png",
-                          alt: story.title,
-                        }}
-                        category={story.organizationName}
-                        title={<div className="text-xl-bold underline">{story.title}</div>}
-                        /*description={
-                          <p className="text-sm mt-8 line-clamp-3 max-w-[592px] leading-relaxed text-neutral-900">
-                            {formatHtmlParagraphs(story.description)}
-                          </p>
-                        }
-                        date={
-                          <span className="font-[300]">
-                            {t("publishedTimeAgo", { timeAgo: timeAgo })}
-                          </span>
-                        }*/
-                        links={
-                          views
-                            ? [
-                                {
-                                  href: "#",
-                                  hasIcon: true,
-                                  leadingIcon: "agora-line-eye",
-                                  leadingIconHover: "agora-solid-eye",
-                                  trailingIcon: "",
-                                  trailingIconHover: "",
-                                  trailingIconActive: "",
-                                  children: (views[story.slug] ?? 0).toLocaleString(i18n.language),
-                                  title: t("card.views"),
-                                  onClick: (e: MouseEvent) => e.preventDefault(),
-                                  className: "text-[#034AD8]",
-                                },
-                              ]
-                            : undefined
-                        }
-                        mainLink={
-                          <Link href={`/datastories/${story.slug}`}>
-                            <span className="underline">{story.title}</span>
-                          </Link>
-                        }
-                        blockedLink={true}
-                      />
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="col-span-full">
-                  <FoNoResults
-                    icon={pageContent.noResults.icon}
-                    title={pageContent.noResults.title}
-                    subtitle={pageContent.noResults.subtitle}
-                    description={pageContent.noResults.description}
-                  />
-                </div>
-              )}
+      {/* Featured */}
+      {featuredStories.length > 0 && (
+        <section
+          aria-labelledby="datastories-featured-title"
+          className="flex w-full justify-center bg-primary-600 py-64"
+        >
+          <div className="container flex flex-col gap-32">
+            <h2 id="datastories-featured-title" className="text-xl-bold text-white">
+              {t("featured")}
+            </h2>
+            <div className="grid grid-cols-1 gap-32 md:grid-cols-2 xl:grid-cols-3">
+              {featuredStories.map((story) => (
+                <DataStoryCard
+                  key={story.slug}
+                  story={story}
+                  orientation="vertical"
+                  views={views ? (views[story.slug] ?? 0) : undefined}
+                />
+              ))}
             </div>
-
           </div>
-        </div>
-        {/* Pagination */}
-        <div className="w-1/2 mt-8">
-          <Pagination
-            currentPage={activePage}
-            totalItems={total}
-            pageSize={DATA_STORIES_PAGE_SIZE}
-            baseUrl={buildUrl()}
+        </section>
+      )}
+
+      {/* Listing */}
+      <div className="container grid grid-cols-12 gap-32 py-64">
+        <div className="col-span-12 lg:col-span-3">
+          <DataStoriesFilters
+            stories={stories}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onSearch={handleSearch}
+            selectedThemes={activeFilters.temas}
+            onThemesChange={(temas) => handleFiltersChange({ temas })}
+            views={views}
+            selectedViewRanges={activeFilters.vistas}
+            onViewRangesChange={(vistas) => handleFiltersChange({ vistas })}
           />
+        </div>
+
+        <div
+          ref={resultsRef}
+          className="col-span-12 flex scroll-mt-32 flex-col gap-24 lg:col-start-5 lg:col-span-8"
+        >
+          <div className="flex flex-col gap-16 border-b-2 border-neutral-200 pb-16">
+            <div className="flex justify-end">
+              <ToggleGroup
+                multiple={false}
+                value={[sort]}
+                onChange={(value: string[]) => {
+                  const selected = DATA_STORIES_SORTS.find((key) => key === value[0]);
+                  if (selected && selected !== sort) handleSortChange(selected);
+                }}
+              >
+                {DATA_STORIES_SORTS.map((key) => (
+                  <Toggle
+                    key={key}
+                    value={key}
+                    aria-label={t("sortBy", { label: t(`sort.${key}`) })}
+                  >
+                    {t(`sort.${key}`)}
+                  </Toggle>
+                ))}
+              </ToggleGroup>
+            </div>
+          </div>
+
+          <p className="text-right text-m-regular text-neutral-900" aria-live="polite">
+            {t("common:results", { count: total })}
+          </p>
+
+          {/* Keyed by page so the new cards fade in instead of swapping in place. */}
+          <div
+            key={activePage}
+            className="flex animate-fade-in flex-col gap-32 motion-reduce:animate-none"
+          >
+            {pagedStories.length > 0 ? (
+              pagedStories.map((story) => (
+                <DataStoryCard
+                  key={story.slug}
+                  story={story}
+                  orientation="horizontal"
+                  views={views ? (views[story.slug] ?? 0) : undefined}
+                />
+              ))
+            ) : (
+              <FoNoResults
+                icon={pageContent.noResults.icon}
+                title={pageContent.noResults.title}
+                subtitle={pageContent.noResults.subtitle}
+                description={pageContent.noResults.description}
+              />
+            )}
+          </div>
+
+          <div className="mt-32 w-full">
+            <Pagination
+              currentPage={activePage}
+              totalItems={total}
+              pageSize={DATA_STORIES_PAGE_SIZE}
+              onPageChange={goToPage}
+            />
+          </div>
         </div>
       </div>
     </main>
