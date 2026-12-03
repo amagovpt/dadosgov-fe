@@ -95,7 +95,13 @@ export function EmailLoginForm({
         </div>
 
         <div className="flex items-center text-neutral-900">
-          <Checkbox label={t("email.rememberPassword")} id="remember-me" name="remember-me" />
+          {/* The DS Checkbox defaults to required, which would mark "remember me" as mandatory. */}
+          <Checkbox
+            label={t("email.rememberPassword")}
+            id="remember-me"
+            name="remember-me"
+            required={false}
+          />
         </div>
 
         <div className="mt-24 flex items-center gap-8">
