@@ -122,7 +122,7 @@ export default function PublicAdminStructure({
           <InfoBlock.Title
             titleLevel="h2"
             title={title}
-            className="text-2xl font-bold text-primary-900"
+            className="text-2xl font-bold text-neutral-900"
           />
         </InfoBlock.Header>
       </InfoBlock.Root>

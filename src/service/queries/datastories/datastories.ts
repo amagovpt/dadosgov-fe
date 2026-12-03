@@ -408,6 +408,69 @@ export async function getDatastory(slug: string, locale: string = "pt"): Promise
                     slug
                   }
                 }
+                ... on SectionDatastoryReleasesComponent {
+                  schemaName
+                  id
+                  active
+                  title
+                  description
+                  releases {
+                    title
+                    items {
+                      date
+                      description
+                    }
+                  }
+                }
+                ... on SectionImageComponent {
+                  schemaName
+                  active
+                  image {
+                    url
+                  }
+                }
+                ... on SectionDatastoryCardsNumbersComponent {
+                  schemaName
+                  id
+                  active
+                  title
+                  description
+                  cards {
+                    icon
+                    number
+                    numberLabel
+                    title
+                    subtitle
+                  }
+                }
+                ... on SectionDatastoryImageComponent {
+                  schemaName
+                  id
+                  active
+                  title
+                  description
+                  image {
+                    url
+                  }
+                }
+                ... on SectionDatastoryCardsLinkComponent {
+                  schemaName
+                  id
+                  active
+                  title
+                  description
+                  cardsLinks {
+                    title
+                    cards {
+                      icon
+                      title
+                      description
+                      anchor {
+                        href
+                      }
+                    }
+                  }
+                }
               }
             }
           }
