@@ -35,11 +35,11 @@ export default function Items({ id, title, description, itemsTitle, items, class
           <InfoBlock.Title
             titleLevel="h2"
             title={title}
-            className="text-2xl font-bold text-primary-900"
+            className="text-2xl font-bold text-neutral-900"
           />
           <InfoBlock.Description
             className="text-m-light whitespace-pre-wrap text-black"
-            description={formatHtmlParagraphs(description) as string[]}
+            description={formatHtmlParagraphs(description, "text-neutral-900") as string[]}
           />
         </InfoBlock.Header>
 

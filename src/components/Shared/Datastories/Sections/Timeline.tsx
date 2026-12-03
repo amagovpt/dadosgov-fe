@@ -124,11 +124,11 @@ export default function Timeline({
           <InfoBlock.Title
             titleLevel="h2"
             title={title}
-            className="text-2xl font-bold text-primary-900"
+            className="text-2xl font-bold text-neutral-900"
           />
           <InfoBlock.Description
             className="whitespace-pre-wrap text-m-light text-black"
-            description={formatHtmlParagraphs(description) as string[]}
+            description={formatHtmlParagraphs(description, "text-neutral-900") as string[]}
           />
         </InfoBlock.Header>
       </InfoBlock.Root>

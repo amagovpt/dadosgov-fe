@@ -48,7 +48,7 @@ export default function OtherResources({ id, title, resources }: OtherResourcesI
           <InfoBlock.Title
             titleLevel="h2"
             title={title}
-            className="text-2xl font-bold text-primary-900"
+            className="text-2xl font-bold text-neutral-900"
           />
         </InfoBlock.Header>
         <InfoBlock.Content className="flex flex-col gap-32">

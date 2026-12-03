@@ -1,4 +1,5 @@
-﻿import { BreadcrumbItem } from "../shared";
+﻿import { Card as CardCommon } from "../shared/common";
+import { BreadcrumbItem } from "../shared";
 import type { Badge, UserRef } from "../identity";
 
 type Anchor = {
@@ -17,6 +18,14 @@ type Card = {
   title: string;
   subtitle: string;
   description: string;
+};
+
+export type Bignumbers = {
+  icon: string;
+  number: string;
+  numberLabel: string;
+  subtitle: string;
+  title: string;
 };
 
 // ----------------------------------------------------------------------------------------------
@@ -53,14 +62,6 @@ export type DatastoryHero = {
 };
 
 // ----------------------------------------------------------------------------------------------
-
-type Bignumbers = {
-  icon: string;
-  number: string;
-  numberLabel: string;
-  subtitle: string;
-  title: string;
-};
 
 export type BigNumbersSection = {
   schemaName: "section-datastory-bignumbers";
@@ -240,6 +241,74 @@ export type SummarySection = {
 
 // ----------------------------------------------------------------------------------------------
 // ----------------------------------------------------------------------------------------------
+
+export type ReleaseItem = {
+  date: string;
+  description: string;
+};
+
+type Releases = {
+  title: string;
+  items: ReleaseItem[];
+};
+
+export type ReleasesSection = {
+  schemaName: "section-datastory-releases";
+  id: string;
+  active?: boolean;
+  title: string;
+  description: string;
+  releases: Releases;
+};
+
+// ----------------------------------------------------------------------------------------------
+
+export type ImageOnlySection = {
+  schemaName: "section-image";
+  active?: boolean;
+  image: string[];
+};
+
+// ----------------------------------------------------------------------------------------------
+
+export type CardsNumbersSection = {
+  schemaName: "section-datastory-cards-numbers";
+  id: string;
+  active?: boolean;
+  title: string;
+  description: string;
+  cards: Bignumbers[];
+};
+
+// ----------------------------------------------------------------------------------------------
+
+export type ImageAsideSection = {
+  schemaName: "section-datastory-image";
+  id: string;
+  active?: boolean;
+  title: string;
+  description: string;
+  image: string[];
+};
+
+// ----------------------------------------------------------------------------------------------
+
+type Links = {
+  title: string;
+  cards: CardCommon[];
+};
+
+export type CardsLinkSection = {
+  schemaName: "section-datastory-cards-link";
+  id: string;
+  active?: boolean;
+  title: string;
+  description: string;
+  cardsLinks: Links;
+};
+
+// ----------------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------------
 // ----------------------------------------------------------------------------------------------
 
 export type DatastorySection =
@@ -252,7 +321,12 @@ export type DatastorySection =
   | RelatedSection
   | SourceSection
   | OtherSection
-  | SummarySection;
+  | SummarySection
+  | ReleasesSection
+  | ImageOnlySection
+  | CardsNumbersSection
+  | ImageAsideSection
+  | CardsLinkSection;
 
 export type DatastorySections = {
   isFirstSectionWhite: boolean;

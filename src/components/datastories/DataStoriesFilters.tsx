@@ -1,218 +1,137 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button } from "@ama-pt/agora-design-system";
-import { suggestTags } from "@/service/api/search";
+import { useMemo, type KeyboardEvent } from "react";
+import { Checkbox } from "@ama-pt/agora-design-system";
+import InputSearch from "@/components/Primitives/InputSearch";
+import {
+  AdvancedFilterGroup,
+  AdvancedFiltersSidebar,
+} from "@/components/filters/AdvancedFiltersSidebar";
 import { Datastories } from "@/service/types/datastories/datastories";
 import {
-  DataStoriesFilterState,
-  DataStoriesToggleState,
-} from "@/service/types/datastories/filters";
-import { AdvancedFilterGroup } from "@/components/filters/AdvancedFiltersSidebar";
-import {
-  ToggleFilterSection,
-  ToggleFilterSections,
-} from "@/components/filters/ToggleFilterSections";
+  countDataStoriesByViewRange,
+  DATA_STORIES_VIEW_RANGES,
+  DataStoriesViewRange,
+  filterDataStories,
+} from "@/utils/dataStoriesListingQuery";
 import { toggleSelection } from "@/utils/filterUtils";
 import { useTranslation } from "react-i18next";
 
-const daysAgo = (dateStr: string, days: number) =>
-  (Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24) <= days;
+const VIEW_RANGES_PARAM = "vistas";
+const NO_SEARCH_QUERIES: Record<string, string> = {};
+const noop = () => {};
 
 interface DataStoriesFiltersProps {
   stories: Datastories;
-  onFiltersChange: (state: DataStoriesFilterState) => void;
-  onClearSearch: () => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onSearch: () => void;
+  selectedThemes: string[];
+  onThemesChange: (themes: string[]) => void;
+  views: Record<string, number> | null;
+  selectedViewRanges: string[];
+  onViewRangesChange: (ranges: string[]) => void;
 }
 
 export function DataStoriesFilters({
   stories,
-  onFiltersChange,
-  onClearSearch,
+  searchQuery,
+  onSearchChange,
+  onSearch,
+  selectedThemes,
+  onThemesChange,
+  views,
+  selectedViewRanges,
+  onViewRangesChange,
 }: DataStoriesFiltersProps) {
-  const { t } = useTranslation("datastories");
+  const { t, i18n } = useTranslation("datastories");
 
-  const safeStories = Array.isArray(stories) ? stories : [];
-  const [selectedToggleFilters, setSelectedToggleFilters] = useState<DataStoriesToggleState>({
-    temas: "all",
-    atualizacao: "all",
-  });
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [filterTagOptions, setFilterTagOptions] = useState<{ id: string; name: string }[]>([]);
-  const [filterSearchQueries, setFilterSearchQueries] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    onFiltersChange({
-      toggles: selectedToggleFilters,
-      tags: selectedTags,
-    });
-  }, [onFiltersChange, selectedTags, selectedToggleFilters]);
-
-  const handleTagSearch = useCallback(async (query: string) => {
-    if (query.length < 2) {
-      setFilterTagOptions([]);
-      return;
-    }
-    try {
-      const results = (await suggestTags(query)) ?? [];
-      setFilterTagOptions(results.map((tag) => ({ id: tag.text, name: tag.text })));
-    } catch {
-      setFilterTagOptions([]);
-    }
-  }, []);
-
-  const handleToggleFilterChange = useCallback((filterKey: string, optionId: string) => {
-    setSelectedToggleFilters((prev) => ({
-      ...prev,
-      [filterKey]: prev[filterKey as keyof DataStoriesToggleState] === optionId ? "all" : optionId,
-    }));
-  }, []);
-
-  const handleAdvancedFilterChange = useCallback((paramName: string, value: string) => {
-    if (paramName === "tag") {
-      setSelectedTags((prev) => toggleSelection(prev, value));
-    }
-  }, []);
-
-  const handleClearAdvancedFilter = useCallback((paramName: string) => {
-    if (paramName === "tag") {
-      setSelectedTags([]);
-    }
-  }, []);
-
-  const handleFilterSearchChange = useCallback(
-    (groupName: string, value: string) => {
-      setFilterSearchQueries((prev) => ({ ...prev, [groupName]: value }));
-      if (groupName === "Palavras-chave") {
-        handleTagSearch(value);
+  const themeOptions = useMemo(() => {
+    const options = new Map<string, string>();
+    (Array.isArray(stories) ? stories : []).forEach((story) => {
+      if (story.theme && !options.has(story.theme)) {
+        options.set(story.theme, story.organizationName || story.theme);
       }
-    },
-    [handleTagSearch]
-  );
+    });
+    return [...options.entries()]
+      .map(([id, label]) => ({ id, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [stories]);
 
-  const getActiveValues = useCallback(
-    (paramName: string) => {
-      if (paramName === "tag") return selectedTags;
-      return [];
-    },
-    [selectedTags]
-  );
+  const viewGroup = useMemo<AdvancedFilterGroup | null>(() => {
+    if (!views) return null;
+    const visible = filterDataStories(stories, searchQuery, { temas: selectedThemes, vistas: [] });
+    const counts = countDataStoriesByViewRange(visible, views);
+    const format = (value: number) => value.toLocaleString(i18n.language);
+    const label = (range: DataStoriesViewRange) => {
+      if (range.max === 0) return t("filters.views.none");
+      if (range.max === Infinity) return t("filters.views.atLeast", { min: format(range.min) });
+      return t("filters.views.between", { min: format(range.min), max: format(range.max) });
+    };
+    const data = DATA_STORIES_VIEW_RANGES
+      .filter((range) => counts[range.id] > 0 || selectedViewRanges.includes(range.id))
+      .map((range) => ({ id: range.id, name: `${label(range)} (${counts[range.id]})` }));
+    return data.length > 0
+      ? { name: t("filters.views.views"), param: VIEW_RANGES_PARAM, data }
+      : null;
+  }, [i18n.language, searchQuery, selectedThemes, selectedViewRanges, stories, t, views]);
 
-  const atualizacaoOptions = useMemo(
-    () => [
-      {
-        id: "all",
-        label: t("filters.all"),
-        count: String(safeStories.length),
-      },
-      {
-        id: "30_days",
-        label: t("filters.updated.last30d"),
-
-        count: String(safeStories.filter((story) => daysAgo(story.createdAt, 30)).length),
-      },
-      {
-        id: "12_months",
-        label: t("filters.updated.last12M"),
-        count: String(safeStories.filter((story) => daysAgo(story.createdAt, 365)).length),
-      },
-      {
-        id: "3_years",
-        label: t("filters.updated.last3y"),
-        count: String(safeStories.filter((story) => daysAgo(story.createdAt, 365 * 3)).length),
-      },
-    ],
-    [safeStories, t]
-  );
-
-  const toggleSections = useMemo<ToggleFilterSection[]>(
-    () => [
-      {
-        key: "temas",
-        title: t("filters.themes.themes"),
-        options: [
-          { id: "all", label: t("filters.all"), count: safeStories.length },
-          ...safeStories.reduce(
-            (acc, story) => {
-              if (!acc.some((option) => option.id === story.theme)) {
-                acc.push({
-                  id: story.theme,
-                  label: story.organizationName,
-                  count: String(safeStories.filter((entry) => entry.theme === story.theme).length),
-                });
-              }
-              return acc;
-            },
-            [] as { id: string; label: string; count: string }[]
-          ),
-        ],
-      },
-      {
-        key: "atualizacao",
-        title: t("filters.updated.updated"),
-        options: atualizacaoOptions.map((option) => ({
-          id: option.id,
-          label: option.label,
-          count: option.count,
-        })),
-      },
-    ],
-    [atualizacaoOptions, safeStories, t]
-  );
-
-  const advancedFilterGroups = useMemo<AdvancedFilterGroup[]>(
-    () => [
-      {
-        name: t("filters.tags.tags"),
-        param: "tag",
-        data: filterTagOptions,
-        searchable: true,
-        suggest: true,
-        searchPlaceholder: t("filters.tags.searchPlaceholder"),
-        minCharsMessage: t("filters.tags.minCharsMessage"),
-        emptyMessage: t("filters.tags.emptyMessage"),
-      },
-    ],
-    [filterTagOptions, t]
-  );
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      onSearch();
+    }
+  };
 
   return (
-    <div className="col-span-4">
-      <ToggleFilterSections
-        sections={toggleSections}
-        selectedValues={selectedToggleFilters}
-        onChange={handleToggleFilterChange}
-        idPrefix="datastory-filter"
-      />
-      {/*
-      <h2 className="font-bold text-xl text-neutral-900 mt-[36px] mb-32">
-        {t("filters.advanced")}
-      </h2>
-
-      <AdvancedFiltersSidebar
-        groups={advancedFilterGroups}
-        searchQueries={filterSearchQueries}
-        getActiveValues={getActiveValues}
-        onToggleValue={handleAdvancedFilterChange}
-        onSearchChange={handleFilterSearchChange}
-        onClearGroup={handleClearAdvancedFilter}
-        showClearActions={true}
-        checkboxIdPrefix="datastory"
-      />
-      */}
-      <div className="mb-64 mt-32">
-        <Button
-          variant="primary"
-          appearance="outline"
-          onClick={() => {
-            setSelectedToggleFilters({ temas: "all", atualizacao: "all" });
-            setSelectedTags([]);
-            onClearSearch();
-          }}
-        >
-          {t("filters.clear")}
-        </Button>
+    <aside className="flex flex-col gap-48">
+      <div className="flex flex-col gap-16 [&_.input-search-label]:text-l-bold [&_.input-search-label]:text-neutral-900 [&_.input-search-label]:text-nowrap">
+        <InputSearch
+          id="datastories-search"
+          label={t("searchByKeyword")}
+          value={searchQuery}
+          onChange={(event) => onSearchChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+        />
       </div>
-    </div>
+
+      {(themeOptions.length > 0 || viewGroup) && (
+        <div className="flex flex-col gap-16">
+          <h2 className="text-l-bold text-neutral-900">{t("filter")}</h2>
+          {themeOptions.length > 0 && (
+            <fieldset className="flex flex-col gap-16">
+              <legend className="mb-16 text-m-bold text-neutral-900">
+                {t("filters.themes.themes")}
+              </legend>
+              {themeOptions.map((option) => (
+                <Checkbox
+                  key={option.id}
+                  id={`datastory-theme-${encodeURIComponent(option.id)}`}
+                  name="temas"
+                  value={option.id}
+                  label={option.label}
+                  checked={selectedThemes.includes(option.id)}
+                  onChange={() => onThemesChange(toggleSelection(selectedThemes, option.id))}
+                />
+              ))}
+            </fieldset>
+          )}
+          {viewGroup && (
+            <div className="mt-16">
+              <AdvancedFiltersSidebar
+                groups={[viewGroup]}
+                searchQueries={NO_SEARCH_QUERIES}
+                getActiveValues={() => selectedViewRanges}
+                onToggleValue={(_, value) =>
+                  onViewRangesChange(toggleSelection(selectedViewRanges, value))
+                }
+                onSearchChange={noop}
+                checkboxIdPrefix="datastory"
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </aside>
   );
 }
