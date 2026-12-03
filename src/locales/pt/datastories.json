@@ -1,22 +1,25 @@
 {
+  "featured": "Data story em destaque",
+  "searchByKeyword": "Pesquisar por palavra-chave",
+  "filter": "Filtrar",
+  "seeDetails": "Ver data story em detalhe",
+  "viewsSuffix_one": "visualização",
+  "viewsSuffix_other": "visualizações",
+  "sortBy": "Ordenar por {{label}}",
+  "sort": {
+    "relevancia": "Relevância",
+    "recente": "Mais recente",
+    "antigo": "Mais antigo"
+  },
   "filters": {
-    "updated": {
-      "updated": "Data da atualização",
-      "last30d": "Últimos 30 dias",
-      "last12M": "Últimos 12 meses",
-      "last3y": "Últimos 3 anos"
-    },
     "themes": {
       "themes": "Temas"
     },
-    "tags": {
-      "tags": "Palavras-chave",
-      "searchPlaceholder": "Escreva para pesquisar...",
-      "minCharsMessage": "Escreva pelo menos 2 caracteres...",
-      "emptyMessage": "Sem resultados"
-    },
-    "all": "Todos",
-    "clear": "Limpar filtros",
-    "advanced": "Filtros avançados"
+    "views": {
+      "views": "Visualizações",
+      "none": "Sem visualizações",
+      "between": "{{min}} a {{max}}",
+      "atLeast": "{{min}} ou mais"
+    }
   }
 }

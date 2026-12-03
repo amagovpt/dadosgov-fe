@@ -30,6 +30,8 @@
     "loading": "Loading...",
     "notFound": "Post not found.",
     "viewPage": "View the post page",
+    "viewPublicPage": "View public page",
+    "moveToDraft": "Move to draft",
     "metadataTab": "Metadata",
     "contentTab": "Content",
     "metadataSaved": "Metadata saved successfully.",

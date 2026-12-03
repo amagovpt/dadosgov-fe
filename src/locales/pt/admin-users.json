@@ -6,8 +6,8 @@
   "tabs": {
     "profile": "Perfil",
     "activities": "Atividades",
-    "subscriptions": "Subscrições",
-    "followings": "Acompanhamentos"
+    "subscriptions": "Favoritos",
+    "followings": "Seguidores"
   },
   "deletePopup": {
     "title": "Tem a certeza que quer eliminar este utilizador?",
@@ -52,7 +52,7 @@
     "next": "Seguinte"
   },
   "subscriptions": {
-    "loading": "A carregar subscrições..."
+    "loading": "A carregar favoritos..."
   },
   "list": {
     "filterPlaceholder": "Filtrar por perfil",

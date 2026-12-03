@@ -8,10 +8,11 @@
   },
   "sort": {
     "ariaLabel": "Sort by {{label}}",
-    "relevancia": "Relevance",
-    "mais_dados": "Most data",
-    "mais_reutilizacoes": "Most reuses",
-    "subscritores": "Subscribers"
+    "dados": "Datasets",
+    "alfabetica": "A-Z",
+    "reutilizacoes": "Reuses",
+    "recentes": "Newest",
+    "antigos": "Oldest"
   },
   "noResults": {
     "title": "No organization found",
@@ -59,7 +60,7 @@
     "aboutText": "{{name}} is an active publisher on the Open Data Portal, contributing to the transparency and reuse of public information in Portugal.",
     "organizationLabel": "Organization",
     "views": "Views",
-    "followers": "Followers",
+    "followers": "Favorites",
     "totalSuffix": "total",
     "since": "since {{date}}"
   },

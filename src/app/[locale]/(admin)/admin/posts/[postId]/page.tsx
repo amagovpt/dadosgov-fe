@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import PostsEditClient from "@/components/admin/posts/views/PostsEditClient";
-import { getBoPosts, getBoPostsMetadata } from "@/service/queries/admin/posts";
+import { getBoPostsMetadata } from "@/service/queries/admin/posts";
 
 export async function generateMetadata({
   params,
@@ -17,17 +17,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function PostEditPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const pageContent = await getBoPosts(locale);
-
+export default function PostEditPage() {
   return (
     <Suspense>
-      <PostsEditClient pageContent={pageContent} />
+      <PostsEditClient />
     </Suspense>
   );
 }
