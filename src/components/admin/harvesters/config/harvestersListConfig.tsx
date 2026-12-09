@@ -105,7 +105,7 @@ interface HarvesterColumnLabels {
   createdAt: string;
   lastJob: string;
   datasets: string;
-  api: string;
+  api?: string;
   actions: string;
   notYet: string;
 }
