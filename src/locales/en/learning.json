@@ -19,5 +19,7 @@
   "results": "{{shown}} of {{total}} results",
   "sortOptions": { "asc": "Alphabetical order A-Z", "desc": "Alphabetical order Z-A", "newest": "Most recent" },
   "previous": "Previous",
-  "shareMiniCourse": "Share this mini course"
+  "shareMiniCourse": "Share this mini course",
+  "viewMiniCourse": "View mini course details",
+  "viewAllCourses": "View all courses"
 }
