@@ -120,7 +120,7 @@ export default function PublicationsClient({
                 description={
                   <div className="flex flex-col justify-between h-full w-full gap-88">
                     <div>
-                      <p className="text-sm mt-8 line-clamp-3 max-w-[592px] leading-relaxed text-neutral-900">
+                      <p className="text-sm mt-8 max-w-[592px] leading-relaxed text-neutral-900">
                         {formatHtmlParagraphs(pubs.metaDetails.description)}
                       </p>
                     </div>

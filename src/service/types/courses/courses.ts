@@ -1,64 +1,62 @@
-import { Anchor, Hero, Image } from "../shared/common"
-
+import { Anchor, Hero, Image } from "../shared/common";
 
 export interface CourseDeatil {
-  title: string
-  description: string
-  image: Image[]
-  anchor: Anchor
+  title: string;
+  description: string;
+  image: Image[];
+  anchor: Anchor;
 }
 
-
 export interface BodyCourse {
-  title?: string
-  description?: string
-  image?: Image[]
-  imagePosition:string | null
+  title?: string;
+  description?: string;
+  image?: Image[];
+  imagePosition: string | null;
 }
 
 export interface MiniCourseDetail {
-  id: string
-  title: string
-  description: string
-  updatedAt: string
-  cover: Image[]
-  introduction: BodyCourse
-  steps: BodyCourse[]
-  conclusion: BodyCourse
+  id: string;
+  title: string;
+  description: string;
+  updatedAt: string;
+  cover: Image[];
+  introduction: BodyCourse;
+  steps: BodyCourse[];
+  conclusion: BodyCourse;
 }
 
-
 export interface MiniCourses {
-  title: string
-  description: string
+  title: string;
+  description: string;
   courses: {
-    id: string
-    title: string
-    description: string
-    updatedAt: string
-    cover: Image[]
-  }[]
-  anchor: Anchor
+    id: string;
+    title: string;
+    description: string;
+    updatedAt: string;
+    cover: Image[];
+  }[];
+  anchor: Anchor;
 }
 
 export interface OtherCourses {
-  title: string
-  description: string
-  courses: CourseDeatil[]
+  title: string;
+  description: string;
+  courses: CourseDeatil[];
+  anchor: Anchor;
 }
 
 export interface PageCourses {
-  hero: Hero
-  miniCourses: MiniCourses
-  otherCourses: OtherCourses
+  hero: Hero;
+  miniCourses: MiniCourses;
+  otherCourses: OtherCourses;
 }
 
 export interface PageMiniCourses {
-  hero: Hero
+  hero: Hero;
   minicursos: {
-    id: string
-    title: string
-    description: string
-    updatedAt: string
-  }[]
+    id: string;
+    title: string;
+    description: string;
+    updatedAt: string;
+  }[];
 }

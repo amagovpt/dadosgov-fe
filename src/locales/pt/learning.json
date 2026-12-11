@@ -19,5 +19,7 @@
   "results": "{{shown}} de {{total}} resultados",
   "sortOptions": { "asc": "Ordem alfabética A-Z", "desc": "Ordem alfabética Z-A", "newest": "Mais recentes" },
   "previous": "Anterior",
-  "shareMiniCourse": "Partilhar este minicurso"
+  "shareMiniCourse": "Partilhar este minicurso",
+  "viewMiniCourse": "Ver minicurso em detalhe",
+  "viewAllCourses": "Ver todos os cursos"
 }
