@@ -310,7 +310,7 @@ export default function HomeClient({
             <p className="mt-16 mb-32 max-w-3xl text-white">
               {parseHtmlToParagraphs(datastories.description)}
             </p>
-            {datastories && datastories.datastories.length > 0 ? (
+            {datastories?.datastories?.length > 0 ? (
               <>
                 <div className="storytellings grid grid-cols-1 gap-32 lg:grid-cols-2 xl:grid-cols-3">
                   {datastories.datastories.map((story) => {
