@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/utils/randomUUID";
 import { useState } from "react";
 import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
@@ -153,7 +154,7 @@ export default function AdminListPage({
       if (hasNotifiedSince(startedAt)) return;
       showToast(
         {
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           type: "failure",
           title: t("csvExport.errorTitle"),
           description: t("csvExport.errorDescription"),

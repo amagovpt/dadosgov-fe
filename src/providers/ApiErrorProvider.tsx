@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/utils/randomUUID";
 import { useToastContext } from "@ama-pt/agora-design-system";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -85,7 +86,7 @@ export function ApiErrorProvider({ children }: { children: ReactNode }) {
     (title: string, description: string) => {
       showToast(
         {
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           type: "failure",
           title,
           description,
