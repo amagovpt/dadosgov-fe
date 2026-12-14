@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/utils/randomUUID";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Tabs, Tab, TabHeader, TabBody } from "@ama-pt/agora-design-system";
@@ -70,7 +71,7 @@ export default function SystemEditorialClient({ pageContent }: SystemEditorialCl
         if (datasets.length > 0) {
           setDatasetBlocks([
             {
-              id: crypto.randomUUID(),
+              id: randomUUID(),
               type: "featured-datasets",
               data: {
                 title: "",
@@ -84,7 +85,7 @@ export default function SystemEditorialClient({ pageContent }: SystemEditorialCl
         if (reuses.length > 0) {
           setReuseBlocks([
             {
-              id: crypto.randomUUID(),
+              id: randomUUID(),
               type: "featured-reuses",
               data: {
                 title: "",
@@ -139,7 +140,7 @@ export default function SystemEditorialClient({ pageContent }: SystemEditorialCl
       datasets.length > 0
         ? [
             {
-              id: crypto.randomUUID(),
+              id: randomUUID(),
               type: "featured-datasets" as const,
               data: {
                 title: "",
@@ -155,7 +156,7 @@ export default function SystemEditorialClient({ pageContent }: SystemEditorialCl
       reuses.length > 0
         ? [
             {
-              id: crypto.randomUUID(),
+              id: randomUUID(),
               type: "featured-reuses" as const,
               data: {
                 title: "",
