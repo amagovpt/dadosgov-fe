@@ -61,7 +61,7 @@ interface AdminDatasetColumnsOptions {
   statusLabels: Record<ResourceStatusKey, string>;
   /** The producer is the user/organization itself outside the system list. */
   showProducer?: boolean;
-  /** Dedicated badges column (system list only). Not sortable: the API cannot sort by it. */
+  /** Dedicated badges column (system and organization lists). Not sortable: the API cannot sort by it. */
   showBadges?: boolean;
 }
 

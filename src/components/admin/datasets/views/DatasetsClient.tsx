@@ -178,7 +178,7 @@ export default function DatasetsClient({
     () =>
       createAdminDatasetColumns({
         showProducer: scope === "system",
-        showBadges: scope === "system",
+        showBadges: scope === "system" || scope === "organization",
         editHref: (dataset) => {
           if (scope === "personal") return `/admin/me/datasets/edit?id=${dataset.id}`;
           if (!can(dataset, "edit")) return `/datasets/${dataset.slug}`;
