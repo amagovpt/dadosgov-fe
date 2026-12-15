@@ -117,6 +117,7 @@
     "noOrganizationTitle": "You do not belong to any organization. Create or join an organization",
     "noOrganizationDescription": "We recommend publishing on behalf of an organization if this is a professional activity.",
     "filters": {
+      "badgeGroupLabel": "Filter by badge",
       "published": "Published",
       "drafts": "Drafts",
       "archived": "Archived",

@@ -25,6 +25,10 @@ import AdminEmptyState from "@/components/admin/AdminEmptyState";
 import type { BoDatasetsPage } from "@/service/types/admin/datasets";
 import Image from "next/image";
 import { can } from "@/utils/permissions";
+import {
+  DatasetBadgeFilter,
+  type DatasetBadgeFilterValue,
+} from "@/components/admin/datasets/DatasetBadgeFilter";
 
 type DatasetsClientProps = {
   pageContent: BoDatasetsPage;
@@ -72,6 +76,8 @@ export default function DatasetsClient({
   const [sortOrder, setSortOrder] = useState<SortOrder>("none");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") ?? "");
+  const [badgeFilter, setBadgeFilter] = useState<DatasetBadgeFilterValue>("");
+  const showBadgeFilter = scope === "system" || scope === "organization";
   const usesLocalSort =
     (scope === "system" && sortField === "producer") ||
     sortField === "resources" ||
@@ -106,9 +112,10 @@ export default function DatasetsClient({
       ...(scope === "organization" ? { organization: orgId } : {}),
       q: searchQuery.trim() || undefined,
       sort: sortParam ?? (scope === "organization" ? "-created" : undefined),
+      ...(showBadgeFilter && badgeFilter ? { badge: badgeFilter } : {}),
       ...statusFilters,
     };
-  }, [orgId, scope, searchQuery, sortParam, statusFilter, user?.id]);
+  }, [badgeFilter, orgId, scope, searchQuery, showBadgeFilter, sortParam, statusFilter, user?.id]);
 
   const fetchDatasetPage = useCallback(
     (page: number, size: number) => fetchAdminDatasetList(page, size, filters),
@@ -283,7 +290,18 @@ export default function DatasetsClient({
       isLoading={isLoading}
       count={totalItems}
       hasItems={visibleDatasets.length > 0}
-      hasActiveFilters={statusFilter !== ""}
+      hasActiveFilters={statusFilter !== "" || badgeFilter !== ""}
+      toolbarActions={
+        showBadgeFilter ? (
+          <DatasetBadgeFilter
+            value={badgeFilter}
+            onChange={(value) => {
+              setBadgeFilter(value);
+              setCurrentPage(1);
+            }}
+          />
+        ) : undefined
+      }
       currentPage={currentPage}
       pageSize={pageSize}
       setCurrentPage={setCurrentPage}
