@@ -132,6 +132,7 @@
       "quality": "Score",
       "actions": "Actions",
       "producer": "Producer",
+      "badges": "Badges",
       "lastChanged": "Last change",
       "metadataQuality": "Metadata quality"
     },

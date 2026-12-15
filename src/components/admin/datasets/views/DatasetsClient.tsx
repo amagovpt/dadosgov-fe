@@ -73,7 +73,9 @@ export default function DatasetsClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") ?? "");
   const usesLocalSort =
-    sortField === "producer" || sortField === "resources" || sortField === "quality";
+    (scope === "system" && sortField === "producer") ||
+    sortField === "resources" ||
+    sortField === "quality";
   const sortsAllPersonalDatasets = scope === "personal" && usesLocalSort;
 
   const sortParam = useMemo(
@@ -175,6 +177,8 @@ export default function DatasetsClient({
   const columns = useMemo(
     () =>
       createAdminDatasetColumns({
+        showProducer: scope === "system",
+        showBadges: scope === "system",
         editHref: (dataset) => {
           if (scope === "personal") return `/admin/me/datasets/edit?id=${dataset.id}`;
           if (!can(dataset, "edit")) return `/datasets/${dataset.slug}`;
@@ -186,6 +190,7 @@ export default function DatasetsClient({
           title: t("admin-datasets:list.columns.titleShort"),
           status: t("admin-datasets:list.columns.status"),
           producer: t("admin-datasets:list.columns.producer"),
+          badges: t("admin-datasets:list.columns.badges"),
           lastModified: t("admin-datasets:list.columns.lastChanged"),
           resources: t("admin-datasets:list.columns.resources"),
           quality: t("admin-datasets:list.columns.metadataQuality"),
