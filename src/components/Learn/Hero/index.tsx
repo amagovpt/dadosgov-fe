@@ -45,11 +45,11 @@ export default function HeroCourses(args: HeroCoursesProps) {
               {formatHtmlParagraphs(args.description, "text-m-regular")}
             </div>
 
-            <div className="mt-64">
+            {args.updatedAt && <div className="mt-64">
               {args.updatedAt ? t("updatedAt", { date: dayjs(args.updatedAt).format("DD.MM.YYYY") }) : (
                 <span className="text-m-bold">{t("dateUnavailable")}</span>
               )}
-            </div>
+            </div>}
           </div>
           {args.img && (
             <div className="flex h-full w-full items-center justify-center">

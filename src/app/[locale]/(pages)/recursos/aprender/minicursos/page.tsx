@@ -57,7 +57,7 @@ export default async function Page({
             src: hero.image && hero.image[0] ? getAssets(hero.image[0]?.id) : "/card-full-image.png",
             alt: hero.title ?? t('miniCoursesImageAlt')
           },
-          updatedAt: hero.updatedAt ?? "2025-09-30T12:00",
+          //updatedAt: hero.updatedAt ?? "2025-09-30T12:00",
           title: hero.title,
           description: hero.description,
         }}
