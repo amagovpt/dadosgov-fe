@@ -340,6 +340,10 @@ export const ResourceExpandedContent: FC<{ resource: Resource }> = ({ resource }
                     )}
                   </div>
 
+                  <div className="flex w-full flex-col gap-32 lg:flex-row">
+                    <DataFieldWrapper label={tds("labels.id")} value={resource.id} />
+                  </div>
+
                   {resource.extras && Object.keys(resource.extras).length > 0 && (
                     <>
                       <Typograph tag="h3" className="mt-32 text-xl-bold text-neutral-900">
