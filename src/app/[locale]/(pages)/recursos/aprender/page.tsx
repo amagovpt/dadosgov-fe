@@ -44,7 +44,7 @@ export default async function page({ params }: { params: Promise<{ locale: strin
             description={
               <div className="flex flex-col gap-32">
                 {formatHtmlParagraphs(hero?.description)}
-                {hero.updatedAt && (
+                {/* hero.updatedAt && (
                   <Typograph tag="p" className="text-m-regular">
                     {hero.updatedAt ? (
                       t("updatedAt", { date: dayjs(hero.updatedAt).format("DD.MM.YYYY") })
@@ -52,7 +52,7 @@ export default async function page({ params }: { params: Promise<{ locale: strin
                       <span className="text-m-bold">{t("dateUnavailable")}</span>
                     )}
                   </Typograph>
-                )}
+                ) */}
               </div>
             }
           />
