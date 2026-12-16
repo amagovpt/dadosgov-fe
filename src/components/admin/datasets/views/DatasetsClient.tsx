@@ -25,6 +25,10 @@ import AdminEmptyState from "@/components/admin/AdminEmptyState";
 import type { BoDatasetsPage } from "@/service/types/admin/datasets";
 import Image from "next/image";
 import { can } from "@/utils/permissions";
+import {
+  DatasetBadgeFilter,
+  type DatasetBadgeFilterValue,
+} from "@/components/admin/datasets/DatasetBadgeFilter";
 
 type DatasetsClientProps = {
   pageContent: BoDatasetsPage;
@@ -72,8 +76,12 @@ export default function DatasetsClient({
   const [sortOrder, setSortOrder] = useState<SortOrder>("none");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") ?? "");
+  const [badgeFilter, setBadgeFilter] = useState<DatasetBadgeFilterValue>("");
+  const showBadgeFilter = scope === "system" || scope === "organization";
   const usesLocalSort =
-    sortField === "producer" || sortField === "resources" || sortField === "quality";
+    (scope === "system" && sortField === "producer") ||
+    sortField === "resources" ||
+    sortField === "quality";
   const sortsAllPersonalDatasets = scope === "personal" && usesLocalSort;
 
   const sortParam = useMemo(
@@ -104,9 +112,10 @@ export default function DatasetsClient({
       ...(scope === "organization" ? { organization: orgId } : {}),
       q: searchQuery.trim() || undefined,
       sort: sortParam ?? (scope === "organization" ? "-created" : undefined),
+      ...(showBadgeFilter && badgeFilter ? { badge: badgeFilter } : {}),
       ...statusFilters,
     };
-  }, [orgId, scope, searchQuery, sortParam, statusFilter, user?.id]);
+  }, [badgeFilter, orgId, scope, searchQuery, showBadgeFilter, sortParam, statusFilter, user?.id]);
 
   const fetchDatasetPage = useCallback(
     (page: number, size: number) => fetchAdminDatasetList(page, size, filters),
@@ -175,6 +184,8 @@ export default function DatasetsClient({
   const columns = useMemo(
     () =>
       createAdminDatasetColumns({
+        showProducer: scope === "system",
+        showBadges: scope === "system" || scope === "organization",
         editHref: (dataset) => {
           if (scope === "personal") return `/admin/me/datasets/edit?id=${dataset.id}`;
           if (!can(dataset, "edit")) return `/datasets/${dataset.slug}`;
@@ -186,6 +197,7 @@ export default function DatasetsClient({
           title: t("admin-datasets:list.columns.titleShort"),
           status: t("admin-datasets:list.columns.status"),
           producer: t("admin-datasets:list.columns.producer"),
+          badges: t("admin-datasets:list.columns.badges"),
           lastModified: t("admin-datasets:list.columns.lastChanged"),
           resources: t("admin-datasets:list.columns.resources"),
           quality: t("admin-datasets:list.columns.metadataQuality"),
@@ -278,7 +290,18 @@ export default function DatasetsClient({
       isLoading={isLoading}
       count={totalItems}
       hasItems={visibleDatasets.length > 0}
-      hasActiveFilters={statusFilter !== ""}
+      hasActiveFilters={statusFilter !== "" || badgeFilter !== ""}
+      toolbarActions={
+        showBadgeFilter ? (
+          <DatasetBadgeFilter
+            value={badgeFilter}
+            onChange={(value) => {
+              setBadgeFilter(value);
+              setCurrentPage(1);
+            }}
+          />
+        ) : undefined
+      }
       currentPage={currentPage}
       pageSize={pageSize}
       setCurrentPage={setCurrentPage}
