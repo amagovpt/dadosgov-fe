@@ -117,6 +117,7 @@ export type DatasetListItem = Pick<
   | "created_at"
   | "quality"
   | "permissions"
+  | "badges"
 > & {
   resources: DatasetResourceLink;
 };

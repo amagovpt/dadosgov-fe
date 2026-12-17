@@ -117,6 +117,7 @@
     "noOrganizationTitle": "Você não pertence a nenhuma organização. Crie ou participe de uma organização",
     "noOrganizationDescription": "Recomendamos que publique em nome de uma organização se se tratar de uma atividade profissional.",
     "filters": {
+      "badgeGroupLabel": "Filtrar por badge",
       "published": "Publicados",
       "drafts": "Rascunhos",
       "archived": "Arquivados",
@@ -132,6 +133,7 @@
       "quality": "Pontuação",
       "actions": "Ações",
       "producer": "Produtor",
+      "badges": "Badges",
       "lastChanged": "Última alteração",
       "metadataQuality": "Qualidade dos metadados"
     },

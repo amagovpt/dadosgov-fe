@@ -192,7 +192,7 @@ export default function SystemHarvestersClient({ pageContent }: SystemHarvesters
           createdAt: t("admin-harvesters:columns.createdAt"),
           lastJob: t("admin-harvesters:columns.lastJob"),
           datasets: t("admin-harvesters:columns.datasets"),
-          api: t("admin-harvesters:columns.api"),
+          //api: t("admin-harvesters:columns.api"),
           actions: t("admin-harvesters:columns.actions"),
           notYet: t("admin-harvesters:columns.notYet"),
         },

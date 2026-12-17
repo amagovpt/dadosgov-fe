@@ -1,10 +1,13 @@
 
+import type { Image } from "@/service/types/shared";
+
 export interface HeaderNavItem {
   id: string | null;
   label: string;
   href: string;
   icon: string | null;
   logo: string | null;
+  logoImg?: Image[] | null;
   bgColor: string | null;
   external: boolean | null;
   enabled: boolean | null;
@@ -42,6 +45,8 @@ export interface HeaderEcosystem {
 }
 
 export interface HeaderNavigationData {
+  /** Brand logo (Squidex asset, invariant). */
+  logo?: Image[] | null;
   institutional:string;
   authMenuItems: HeaderNavItem[];
   topLevelLinks: HeaderNavItem[];

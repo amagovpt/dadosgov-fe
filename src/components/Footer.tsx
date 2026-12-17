@@ -24,8 +24,17 @@ import Anchor from "./Shared/Anchor";
 
 // -------------------------------------------------------------------------------------------------------------------
 
+declare global {
+  interface Window {
+    /** Usercentrics CMP API, set by the loader in `src/Scripts/Karma.tsx`. */
+    __ucCmp?: { showSecondLayer: () => void };
+  }
+}
+
 export type FooterI = {
   data: FooterType;
+  /** Show "Preferências de cookies"; only meaningful when the Usercentrics CMP is loaded. */
+  showCookiePreferences?: boolean;
 };
 
 export type FooterNavigationI = {
@@ -39,6 +48,7 @@ export type FooterBottomI = {
   social: FooterI["data"]["social"];
   related: FooterI["data"]["related"];
   copyright: FooterI["data"]["copyright"];
+  showCookiePreferences?: FooterI["showCookiePreferences"];
 };
 
 // -------------------------------------------------------------------------------------------------------------------
@@ -87,7 +97,14 @@ const FooterNavigation = ({ title, groups }: FooterNavigationI) => {
 
 // -------------------------------------------------------------------------------------------------------------------
 
-const FooterBottom = ({ description, logos, social, related, copyright }: FooterBottomI) => {
+const FooterBottom = ({
+  description,
+  logos,
+  social,
+  related,
+  copyright,
+  showCookiePreferences,
+}: FooterBottomI) => {
   const { t } = useTranslation("footer");
 
   const logoSectionContent = [
@@ -151,7 +168,28 @@ const FooterBottom = ({ description, logos, social, related, copyright }: Footer
     }) ?? []),
   ] as ComponentProps<typeof LinksSectionSocialLinks>["children"];
 
+  // Reopens the Usercentrics consent panel. First in the row, before the legal links (validated
+  // with UX/Ágora). A React handler rather than Usercentrics' inline `onClick` snippet, which
+  // React cannot render and the nonce-based CSP would block.
+  const cookiePreferencesLink = showCookiePreferences
+    ? [
+        <FooterLink
+          key="footer-cookie-preferences"
+          appearance="link"
+          variant="neutral"
+          href="#"
+          onClick={(event) => {
+            event.preventDefault();
+            window.__ucCmp?.showSecondLayer();
+          }}
+        >
+          {t("cookiePreferences")}
+        </FooterLink>,
+      ]
+    : [];
+
   const linksSectionRelatedContent = [
+    ...cookiePreferencesLink,
     ...(related?.map((r, index) => (
       <FooterLink
         key={`footer-related-links-${index}`}
@@ -191,7 +229,7 @@ const FooterBottom = ({ description, logos, social, related, copyright }: Footer
   );
 };
 
-export default function Footer({ data }: FooterI) {
+export default function Footer({ data, showCookiePreferences }: FooterI) {
   const { t } = useTranslation("footer");
 
   return (
@@ -203,6 +241,7 @@ export default function Footer({ data }: FooterI) {
         social={data.social}
         related={data.related}
         copyright={data.copyright}
+        showCookiePreferences={showCookiePreferences}
       />
     </footer>
   );

@@ -105,7 +105,7 @@ interface HarvesterColumnLabels {
   createdAt: string;
   lastJob: string;
   datasets: string;
-  api: string;
+  api?: string;
   actions: string;
   notYet: string;
 }
@@ -277,12 +277,12 @@ export function createSystemHarvesterColumns({
       renderCell: (harvester) => harvester.datasets_count ?? 0,
       exportValue: (harvester) => harvester.datasets_count ?? 0,
     },
-    {
+    /** {
       id: "api",
       header: labels.api,
       renderCell: () => "0",
       exportValue: () => "0",
-    },
+    }, */
     {
       id: "actions",
       header: labels.actions,

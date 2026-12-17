@@ -8,6 +8,14 @@ export async function getHeaderNavigation(locale: string = "pt"): Promise<Header
         query GetHeaderNavigation {
          findHeaderNavigationSingleton {
             data {
+                logo {
+                    iv {
+                        url
+                        fileName
+                        id
+                        slug
+                    }
+                }
                 institutional{
                     ${locale}
                 }
@@ -85,6 +93,12 @@ export async function getHeaderNavigation(locale: string = "pt"): Promise<Header
                             isLogout
                             label
                             logo
+                            logoImg {
+                                url
+                                fileName
+                                id
+                                slug
+                            }
                         }
                         artePortals {
                             logo

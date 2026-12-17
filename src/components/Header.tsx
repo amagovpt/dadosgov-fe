@@ -49,14 +49,21 @@ import { logout } from "@/service/api/auth";
 import { stripLocale } from "@/utils/stripLocale";
 import { useCurrentLocale, useLocalizedHref } from "@/hooks/useLocalizedHref";
 import { LocalizedLink } from "./Shared/LocalizedLink";
-import { isEnabled, languages } from "@/config/headerNav";
+import {
+  isEnabled,
+  languages,
+  resolveBrandLogo,
+  resolveEcosystemEntries,
+} from "@/config/headerNav";
 import type { HeaderNavigationData, HeaderNavCard } from "@/service/types/header";
 
 export const Header = ({ data }: { data: HeaderNavigationData }) => {
   const { topLevelLinks = [], dropdowns = [], ecosytems } = data;
 
+  // Squidex first; the files in `public/` cover whatever the CMS leaves out.
+  const brandLogo = resolveBrandLogo(data.logo);
   const ecosystemEntries = useMemo(
-    () => ecosytems?.ecosystemEntries ?? [],
+    () => resolveEcosystemEntries(ecosytems?.ecosystemEntries),
     [ecosytems?.ecosystemEntries]
   );
 
@@ -226,13 +233,7 @@ export const Header = ({ data }: { data: HeaderNavigationData }) => {
           <Brand>
             <Logo>
               <LocalizedLink href="/" className="flex items-center">
-                <Image
-                  src="/Logos/Dados.gov_logocores.png"
-                  alt="dados.gov.pt"
-                  height={43}
-                  width={254}
-                  priority
-                />
+                <Image src={brandLogo} alt="dados.gov.pt" height={43} width={254} priority />
               </LocalizedLink>
             </Logo>
           </Brand>
@@ -274,7 +275,9 @@ export const Header = ({ data }: { data: HeaderNavigationData }) => {
                 />
               }
             >
-              <EcosystemPanelTitle>{ecosytems?.description ?? ""}</EcosystemPanelTitle>
+              <EcosystemPanelTitle>
+                {ecosytems?.description || t("header.ecosystemDescription")}
+              </EcosystemPanelTitle>
               {ecosystemEntries.map((item) => (
                 <EcosystemPanelAnchor
                   key={item.href}
@@ -289,14 +292,11 @@ export const Header = ({ data }: { data: HeaderNavigationData }) => {
                     className="flex h-32 w-32 shrink-0 items-center justify-center rounded-full"
                     style={{ backgroundColor: item.bgColor ?? undefined }}
                   >
-                    <span className="relative block h-20 w-20">
-                      <Image
-                        src={item.logo ?? ""}
-                        alt={item.label}
-                        fill
-                        className="object-contain"
-                      />
-                    </span>
+                    {item.logo && (
+                      <span className="relative block h-20 w-20">
+                        <Image src={item.logo} alt={item.label} fill className="object-contain" />
+                      </span>
+                    )}
                   </span>
                   <span className="text-base font-medium">{item.label}</span>
                 </EcosystemPanelAnchor>

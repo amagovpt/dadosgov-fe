@@ -109,7 +109,10 @@ export default async function RootLayout({
                           <ShellProvider headerNavigation={headerNavigation}>
                             <ScrollTop />
                             {children}
-                            <Footer data={footerData} />
+                            <Footer
+                              data={footerData}
+                              showCookiePreferences={Boolean(analytics.cmpSettingsId)}
+                            />
                           </ShellProvider>
                         </PopupProviderWrapper>
                       </ApiErrorProvider>

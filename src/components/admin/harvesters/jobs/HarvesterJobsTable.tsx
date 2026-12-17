@@ -35,9 +35,7 @@ function JobLogsPanel({ job }: { job: HarvestJob }) {
   const { t } = useTranslation("admin-harvesters");
   // The list endpoint sends only the failed items in `error_items`; the detail
   // endpoint sends the full `items` array. Support both.
-  const itemsWithErrors = (job.error_items ?? job.items ?? []).filter(
-    (i) => i.errors?.length > 0
-  );
+  const itemsWithErrors = (job.error_items ?? job.items ?? []).filter((i) => i.errors?.length > 0);
   const jobErrors = job.errors || [];
 
   const hasContent = jobErrors.length > 0 || itemsWithErrors.length > 0;
@@ -50,16 +48,16 @@ function JobLogsPanel({ job }: { job: HarvestJob }) {
     <div className="flex flex-col gap-16">
       {jobErrors.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-neutral-700 mb-8 uppercase tracking-wide">
+          <p className="text-xs mb-8 font-semibold tracking-wide text-neutral-700 uppercase">
             {t("jobDetail.jobs.jobErrors")} ({jobErrors.length})
           </p>
           <ul className="flex flex-col gap-4">
             {jobErrors.map((err, i) => {
               const e = err as { message?: string; details?: string };
               return (
-                <li key={i} className="rounded bg-red-50 px-12 py-8 text-xs text-red-800 font-mono">
+                <li key={i} className="rounded bg-red-50 text-xs text-red-800 font-mono px-12 py-8">
                   <span className="font-semibold">{e.message || JSON.stringify(err)}</span>
-                  {e.details && <div className="mt-4 text-red-700 opacity-80">{e.details}</div>}
+                  {e.details && <div className="text-red-700 mt-4 opacity-80">{e.details}</div>}
                 </li>
               );
             })}
@@ -69,7 +67,7 @@ function JobLogsPanel({ job }: { job: HarvestJob }) {
 
       {itemsWithErrors.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-neutral-700 mb-8 uppercase tracking-wide">
+          <p className="text-xs mb-8 font-semibold tracking-wide text-neutral-700 uppercase">
             {t("jobDetail.jobs.datasetErrors")} ({itemsWithErrors.length})
           </p>
           <ul className="flex flex-col gap-8">
@@ -78,49 +76,52 @@ function JobLogsPanel({ job }: { job: HarvestJob }) {
               const link = item.dataset?.page || item.remote_url;
               const internalId = item.dataset?.id ?? extractDatasetId(item.errors);
               return (
-                <li key={i} className="rounded border border-red-200 bg-red-50 px-12 py-10">
-                  <div className="flex items-center gap-8 mb-6">
-                    <Icon name="agora-line-layers-menu" className="w-14 h-14 text-red-600 shrink-0" />
+                <li key={i} className="rounded border-red-200 bg-red-50 py-10 border px-12">
+                  <div className="mb-6 flex items-center gap-8">
+                    <Icon
+                      name="agora-line-layers-menu"
+                      className="w-14 h-14 text-red-600 shrink-0"
+                    />
                     {link ? (
                       <a
                         href={link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-primary-700 underline truncate"
+                        className="text-xs truncate font-semibold text-primary-700 underline"
                       >
                         {label}
                       </a>
                     ) : (
-                      <span className="text-xs font-semibold text-neutral-800 font-mono truncate">
+                      <span className="text-xs font-mono truncate font-semibold text-neutral-800">
                         {label}
                       </span>
                     )}
-                    <span className="ml-auto shrink-0 text-xs text-red-700 font-medium">
+                    <span className="text-xs text-red-700 ml-auto shrink-0 font-medium">
                       {t("jobDetail.jobs.errorsCount", { count: item.errors.length })}
                     </span>
                   </div>
-                  <div className="mb-8 flex flex-wrap gap-16 rounded border border-red-100 bg-white px-10 py-6 text-[11px] font-mono">
+                  <div className="rounded border-red-100 px-10 font-mono mb-8 flex flex-wrap gap-16 border bg-white py-6 text-[11px]">
                     <span>
-                      <span className="font-sans text-neutral-400 mr-4">
+                      <span className="mr-4 font-sans text-neutral-400">
                         {t("jobDetail.table.remoteId")}:
                       </span>
                       <span className="text-neutral-700">{item.remote_id}</span>
                     </span>
                     {internalId && (
                       <span>
-                        <span className="font-sans text-neutral-400 mr-4">
+                        <span className="mr-4 font-sans text-neutral-400">
                           {t("jobDetail.table.dadosGovId")}:
                         </span>
                         <span className="text-neutral-700">{internalId}</span>
                       </span>
                     )}
                   </div>
-                  <ul className="flex flex-col gap-4 pl-22">
+                  <ul className="pl-22 flex flex-col gap-4">
                     {item.errors.map((err: HarvestError, j: number) => (
                       <li key={j} className="text-xs text-red-800">
                         <span className="font-medium">{err.message}</span>
                         {err.details && (
-                          <div className="mt-2 text-red-600 opacity-80 font-mono text-[11px]">
+                          <div className="text-red-600 font-mono mt-2 text-[11px] opacity-80">
                             {err.details}
                           </div>
                         )}
@@ -186,7 +187,7 @@ export function HarvesterJobsTable({
   if (jobs.length === 0) {
     return (
       <CardNoResults
-        icon={<Icon name="agora-line-edit" className="w-12 h-12 text-primary-500 icon-xl" />}
+        icon={<Icon name="agora-line-edit" className="icon-xl h-12 w-12 text-primary-500" />}
         title={t("jobDetail.jobs.emptyTitle")}
         position="center"
         hasAnchor={false}
@@ -216,18 +217,19 @@ export function HarvesterJobsTable({
           <TableHeaderCell>{t("jobDetail.startedAt")}</TableHeaderCell>
           <TableHeaderCell>{t("jobDetail.table.completedAt")}</TableHeaderCell>
           <TableHeaderCell>{t("columns.datasets")}</TableHeaderCell>
-          <TableHeaderCell>{t("columns.api")}</TableHeaderCell>
+          {/* The API column is not currently used, but we keep it for future use. */}
+          {/* <TableHeaderCell>{t("columns.api")}</TableHeaderCell> */}
           <TableHeaderCell>
-            <Icon name="agora-line-check" className="w-16 h-16" />
+            <Icon name="agora-line-check" className="h-16 w-16" />
           </TableHeaderCell>
           <TableHeaderCell>
-            <Icon name="agora-line-eye-off" className="w-16 h-16" />
+            <Icon name="agora-line-eye-off" className="h-16 w-16" />
           </TableHeaderCell>
           <TableHeaderCell>
-            <img src="/Icons/box.svg" alt={t("jobDetail.table.archived")} className="w-24 h-24" />
+            <img src="/Icons/box.svg" alt={t("jobDetail.table.archived")} className="h-24 w-24" />
           </TableHeaderCell>
           <TableHeaderCell>
-            <Icon name="agora-line-x" className="w-16 h-16" />
+            <Icon name="agora-line-x" className="h-16 w-16" />
           </TableHeaderCell>
           <TableHeaderCell>{t("jobDetail.table.logs")}</TableHeaderCell>
         </TableRow>
@@ -240,7 +242,8 @@ export function HarvesterJobsTable({
           const counts = job.item_counts;
           const totalCount = counts?.total ?? items.length;
           const doneCount = counts?.done ?? items.filter((i) => i.status === "done").length;
-          const skippedCount = counts?.skipped ?? items.filter((i) => i.status === "skipped").length;
+          const skippedCount =
+            counts?.skipped ?? items.filter((i) => i.status === "skipped").length;
           const archivedCount =
             counts?.archived ?? items.filter((i) => i.status === "archived").length;
           const failedCount = counts?.failed ?? items.filter((i) => i.status === "failed").length;
@@ -251,19 +254,13 @@ export function HarvesterJobsTable({
             <React.Fragment key={job.id}>
               <TableRow>
                 <TableCell headerLabel={t("jobDetail.table.taskId")}>
-                  <TextLink href={`${jobsBasePath}/${job.id}`} className="uppercase text-xs">
+                  <TextLink href={`${jobsBasePath}/${job.id}`} className="text-xs uppercase">
                     {job.id}
                   </TextLink>
                 </TableCell>
                 <TableCell headerLabel={t("jobDetail.table.status")}>
                   <StatusDot
-                    variant={
-                      job.status === "done"
-                        ? "success"
-                        : failed
-                          ? "danger"
-                          : "informative"
-                    }
+                    variant={job.status === "done" ? "success" : failed ? "danger" : "informative"}
                   >
                     {jobStatusLabels[job.status] || job.status}
                   </StatusDot>
@@ -290,8 +287,10 @@ export function HarvesterJobsTable({
                       })
                     : "—"}
                 </TableCell>
+                {/* The datasets column is counting the number of items in a job. We will keep it like this for now... */}
                 <TableCell headerLabel={t("columns.datasets")}>{totalCount}</TableCell>
-                <TableCell headerLabel={t("columns.api")}>{job.errors?.length || 0}</TableCell>
+                {/* The API column is not currently used, but we keep it for future use. */}
+                {/* <TableCell headerLabel={t("columns.api")}>{job.errors?.length || 0}</TableCell> */}
                 <TableCell headerLabel={t("jobDetail.table.completed")}>{doneCount}</TableCell>
                 <TableCell headerLabel={t("jobDetail.table.skipped")}>{skippedCount}</TableCell>
                 <TableCell headerLabel={t("jobDetail.table.archived")}>{archivedCount}</TableCell>
@@ -302,15 +301,13 @@ export function HarvesterJobsTable({
                       type="button"
                       onClick={() => toggleExpand(job.id)}
                       title={
-                        expanded
-                          ? t("jobDetail.table.closeLogs")
-                          : t("jobDetail.jobs.viewLogs")
+                        expanded ? t("jobDetail.table.closeLogs") : t("jobDetail.jobs.viewLogs")
                       }
-                      className="flex items-center gap-4 text-xs text-primary-600 hover:text-primary-800 transition-colors"
+                      className="text-xs flex items-center gap-4 text-primary-600 transition-colors hover:text-primary-800"
                     >
                       <Icon
                         name={expanded ? "agora-solid-chevron-up" : "agora-line-chevron-down"}
-                        className="w-16 h-16"
+                        className="h-16 w-16"
                       />
                     </button>
                   )}
