@@ -48,33 +48,38 @@ export function getCoursesPage(locale: string = "pt") {
             }
             otherCourses {
                 ${locale} {
-                title
-                description
-                courses {
-                    ... on Cursos {
-                    data {
-                        image {
-                        iv {
-                            fileName
-                            url
-                            id
-                        }
-                        }
-                        title {
-                        ${locale}
-                        }
-                        description {
-                        ${locale}
-                        }
-                        anchor {
-                            ${locale} {
-                                children
-                                href
+                    title
+                    description
+                    courses {
+                        ... on Cursos {
+                            data {
+                                image {
+                                    iv {
+                                        fileName
+                                        url
+                                        id
+                                    }
+                                }
+                                title {
+                                    ${locale}
+                                }
+                                description {
+                                    ${locale}
+                                }
+                                anchor {
+                                    ${locale} {
+                                        children
+                                        href
+                                    }
+                                }
                             }
                         }
                     }
+                    anchor {
+                        children
+                        href
+                        icon
                     }
-                }
                 }
             }
             }

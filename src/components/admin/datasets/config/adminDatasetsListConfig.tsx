@@ -3,6 +3,7 @@ import { Pill } from "@ama-pt/agora-design-system";
 import { ResourceStatusBadge } from "@/components/admin/ResourceStatusBadge";
 import type { AdminListColumn } from "@/components/admin/lists/AdminListTable";
 import TextLink from "@/components/Primitives/TextLink";
+import { DatasetBadges } from "@/components/datasets/DatasetBadges";
 import type { SortOrder } from "@/hooks/admin-lists/useClientTableState";
 import type { DatasetListItem } from "@/service/types/dataset";
 import {
@@ -53,15 +54,40 @@ export function sortAdminDatasets(
 
 interface AdminDatasetColumnsOptions {
   editHref?: (dataset: DatasetListItem) => string;
-  labels: Record<"title" | "status" | "producer" | "lastModified" | "resources" | "quality", string>;
+  labels: Record<
+    "title" | "status" | "producer" | "badges" | "lastModified" | "resources" | "quality",
+    string
+  >;
   statusLabels: Record<ResourceStatusKey, string>;
+  /** The producer is the user/organization itself outside the system list. */
+  showProducer?: boolean;
+  /** Dedicated badges column (system and organization lists). Not sortable: the API cannot sort by it. */
+  showBadges?: boolean;
 }
 
 export function createAdminDatasetColumns({
   editHref = (dataset) => `/admin/me/datasets/edit?id=${dataset.id}`,
   labels,
   statusLabels,
+  showProducer = true,
+  showBadges = false,
 }: AdminDatasetColumnsOptions): AdminListColumn<DatasetListItem, AdminDatasetSortField>[] {
+  const producerColumn: AdminListColumn<DatasetListItem, AdminDatasetSortField> = {
+    id: "producer",
+    header: labels.producer,
+    sortField: "producer",
+    sortType: "string",
+    renderCell: (dataset) => getDatasetProducer(dataset) || "—",
+    exportValue: getDatasetProducer,
+  };
+
+  const badgesColumn: AdminListColumn<DatasetListItem, AdminDatasetSortField> = {
+    id: "badges",
+    header: labels.badges,
+    renderCell: (dataset) => <DatasetBadges badges={dataset.badges} />,
+    exportValue: (dataset) => (dataset.badges ?? []).map((badge) => badge.kind).join(", "),
+  };
+
   return [
     {
       id: "title",
@@ -80,14 +106,8 @@ export function createAdminDatasetColumns({
       ),
       exportValue: (dataset) => statusLabels[getResourceStatusKey(dataset)],
     },
-    {
-      id: "producer",
-      header: labels.producer,
-      sortField: "producer",
-      sortType: "string",
-      renderCell: (dataset) => getDatasetProducer(dataset) || "—",
-      exportValue: getDatasetProducer,
-    },
+    ...(showProducer ? [producerColumn] : []),
+    ...(showBadges ? [badgesColumn] : []),
     {
       id: "last_modified",
       header: labels.lastModified,

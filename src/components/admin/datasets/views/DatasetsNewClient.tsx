@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/utils/randomUUID";
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -46,7 +47,7 @@ function DatasetsNewContent({ pageContent, orgId }: DatasetsNewClientProps) {
       return;
     }
     // A bare creation link starts a new attempt; its URL then survives reloads.
-    pendingCreationId.current ??= crypto.randomUUID();
+    pendingCreationId.current ??= randomUUID();
     const query = new URLSearchParams(searchParams);
     query.set("creationId", pendingCreationId.current);
     router.replace(localizeHref(`${basePath}/datasets/new?${query}`, locale));

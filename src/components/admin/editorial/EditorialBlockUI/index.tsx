@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/utils/randomUUID";
 import type { Dispatch, SetStateAction } from "react";
 import type { Dataset } from "@/service/types/dataset";
 import type { Reuse } from "@/service/types/reuse";
@@ -26,7 +27,7 @@ export function EditorialBlockList({
 }) {
   const addBlock = (type: BlockType, atIndex?: number) => {
     const newBlock: ContentBlock = {
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       type,
       data: getDefaultData(type),
     };

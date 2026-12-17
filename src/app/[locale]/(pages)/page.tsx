@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { i18nConfig } from "@/config/i18nConfig";
 import { fetchHomepageData } from "@/service/api/system";
 import HomeClient from "@/components/home/HomeClient";
 import { getHome } from "@/service/queries/home/home";
@@ -7,6 +9,11 @@ import { isWithinDateLimit } from "@/utils/formatDate";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  // The locale is interpolated into the GraphQL query text, so anything that is
+  // not a configured locale (e.g. the browser's `/favicon.ico`, which the proxy
+  // matcher skips and which therefore lands on this dynamic segment) must 404
+  // here instead of producing an invalid query.
+  if (!i18nConfig.locales.includes(locale)) notFound();
   const data = await fetchHomepageData();
 
   let hero: HomeHero;

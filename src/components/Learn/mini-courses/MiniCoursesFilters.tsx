@@ -3,6 +3,7 @@ import { useId, useState, Children, isValidElement } from 'react';
 import { InputSelect, DropdownSection, DropdownOption, type DropdownOptionProps, type DropdownSectionProps } from '@ama-pt/agora-design-system';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import MiniCoursesSearchInput from '@/components/Learn/MiniCoursesSearchInput';
 
 export interface MiniCoursesFiltersProps {
   onSortChange: (sortKey: string) => void;
@@ -61,7 +62,16 @@ export default function MiniCoursesFilters({ onSortChange }: MiniCoursesFiltersP
   };
 
   return (
-    <div className=" flex flex-col gap-64">
+    <div className="flex flex-col gap-32">
+      <div className="flex flex-col gap-16">
+        <h2 className="text-l-bold text-neutral-900">{t('searchByKeyword')}</h2>
+        <MiniCoursesSearchInput
+          id="courses-search"
+          label={t('searchLabel')}
+          hideLabel
+          placeholder={t('searchPlaceholder')}
+        />
+      </div>
       <div className="flex flex-col gap-16">
         <h2 className="text-l-bold text-neutral-900">{t('sort')}</h2>
         <InputSelect label={t('sort')} hideLabel onChange={handleSort}>
