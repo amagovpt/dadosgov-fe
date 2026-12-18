@@ -105,6 +105,10 @@ function generateNonce(): string {
   return btoa(binary);
 }
 
+// Digital gateway used by the cookie preferences button in the footer; allowed in
+// every fetch directive so the consent flow works wherever it loads from.
+const DIGITAL_GATEWAY = "https://gateway2.digital.gov.pt";
+
 function buildCsp(nonce: string): string {
   // style-src 'unsafe-inline' is intentionally retained — Tailwind 4 and
   // the Agora design system inject inline <style> in runtime. Removing it
@@ -126,12 +130,12 @@ function buildCsp(nonce: string): string {
     "https://*.usercentrics.eu https://*.google-analytics.com https://www.googletagmanager.com";
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' https://www.google.com https://www.gstatic.com ${analyticsScriptSrc}${scriptSrcExtras}`,
-    `style-src 'self' 'unsafe-inline' https://www.gstatic.com`,
-    `img-src 'self' data: blob:${devImgSrc}${cmsImgSrc} https://dados.gov.pt https://preprod.dados.gov.pt https://10.55.37.38 https://172.31.204.12 https://ppr-dadosgov.arte.gov.pt https://prd-dadosgov.arte.gov.pt https://raw.githubusercontent.com https://www.gstatic.com ${analyticsImgSrc}`,
-    `frame-src 'self' https://app.powerbi.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com`,
-    `font-src 'self' data:`,
-    `connect-src 'self'${devConnectSrc} https://dados.gov.pt https://preprod.dados.gov.pt https://10.55.37.38 https://172.31.204.12 https://ppr-dadosgov.arte.gov.pt https://prd-dadosgov.arte.gov.pt ${analyticsConnectSrc}`,
+    `script-src 'self' 'nonce-${nonce}' https://www.google.com https://www.gstatic.com ${DIGITAL_GATEWAY} ${analyticsScriptSrc}${scriptSrcExtras}`,
+    `style-src 'self' 'unsafe-inline' https://www.gstatic.com ${DIGITAL_GATEWAY}`,
+    `img-src 'self' data: blob:${devImgSrc}${cmsImgSrc} https://dados.gov.pt https://preprod.dados.gov.pt https://10.55.37.38 https://172.31.204.12 https://ppr-dadosgov.arte.gov.pt https://prd-dadosgov.arte.gov.pt https://raw.githubusercontent.com https://www.gstatic.com ${DIGITAL_GATEWAY} ${analyticsImgSrc}`,
+    `frame-src 'self' https://app.powerbi.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com ${DIGITAL_GATEWAY}`,
+    `font-src 'self' data: ${DIGITAL_GATEWAY}`,
+    `connect-src 'self'${devConnectSrc} https://dados.gov.pt https://preprod.dados.gov.pt https://10.55.37.38 https://172.31.204.12 https://ppr-dadosgov.arte.gov.pt https://prd-dadosgov.arte.gov.pt ${DIGITAL_GATEWAY} ${analyticsConnectSrc}`,
     `frame-ancestors 'none'`,
   ].join("; ");
 }
