@@ -100,6 +100,21 @@ describe("proxy CSP", () => {
     expect(csp["frame-src"]).not.toContain("https://www.youtube.com");
   });
 
+  it("allows the digital gateway used by the cookie preferences button", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const csp = await directives();
+    for (const name of [
+      "script-src",
+      "style-src",
+      "img-src",
+      "frame-src",
+      "font-src",
+      "connect-src",
+    ]) {
+      expect(csp[name]).toContain("https://gateway2.digital.gov.pt");
+    }
+  });
+
   it("no longer allows cdnjs: Swagger UI is served same-origin", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const csp = await directives();
